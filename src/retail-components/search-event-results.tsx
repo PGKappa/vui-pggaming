@@ -1242,7 +1242,7 @@ function EventResultDetails({
       }
 
       return (
-        <div className="mb-[-70px] space-y-4 tabular-nums">
+        <div className={cn('mb-[-70px] space-y-4 tabular-nums', isWeb && 'results-web')}>
           {detailedResult.arrival &&
             Array.isArray(detailedResult.arrival) &&
             detailedResult.arrival.length > 0 && (
@@ -1760,7 +1760,7 @@ function EventResultDetails({
 
   if (eventResult.discipline === Discipline.SOCCER) {
     return (
-      <div className="mb-[-16px] space-y-4">
+      <div className={cn('mb-[-16px] space-y-4', isWeb && 'results-web')}>
         <div className="pt-[7px]">
           <div className="bg-accent py-2 text-center">
             <div className="text-[16px] font-bold uppercase text-accent-foreground">

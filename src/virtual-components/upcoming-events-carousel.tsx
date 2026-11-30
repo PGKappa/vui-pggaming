@@ -19,7 +19,8 @@ export function UpcomingEventsCarousel(props: {
   const { t } = useTranslation()
   const viewportRef = useRef<HTMLDivElement>(null)
   // quanti tasti entrano interi nella riga: la larghezza di ogni tasto si
-  // adatta (min 150px) così l'ultimo visibile non resta tagliato a metà
+  // adatta (min 150px, 120px su telefono) così l'ultimo visibile non resta
+  // tagliato a metà
   const [perRow, setPerRow] = useState<number>()
 
   useEffect(() => {
@@ -29,11 +30,10 @@ export function UpcomingEventsCarousel(props: {
       // px-11 ai lati: spazio delle frecce
       const width = el.clientWidth - ARROWS_SPACE
       if (width <= 0) return
+      const minWidth =
+        window.innerWidth < 640 ? ITEM_MIN_WIDTH_MOBILE : ITEM_MIN_WIDTH
       setPerRow(
-        Math.max(
-          1,
-          Math.floor((width + ITEM_GAP) / (ITEM_MIN_WIDTH + ITEM_GAP)),
-        ),
+        Math.max(1, Math.floor((width + ITEM_GAP) / (minWidth + ITEM_GAP))),
       )
     }
     update()
@@ -71,6 +71,7 @@ export function UpcomingEventsCarousel(props: {
 
 // larghezza minima di un tasto e spazio tra i tasti (pl-2)
 const ITEM_MIN_WIDTH = 150
+const ITEM_MIN_WIDTH_MOBILE = 120
 const ITEM_GAP = 8
 const ARROWS_SPACE = 88
 
@@ -95,7 +96,7 @@ function UpcomingEventItem(props: {
     <CarouselItem className="pl-2" style={{ flexBasis: props.basis }}>
       <button
         type="button"
-        className={`flex h-14 w-full min-w-[150px] flex-col items-center justify-center gap-1.5 rounded-sm px-3 transition-colors ${
+        className={`flex h-14 w-full min-w-[120px] flex-col items-center justify-center gap-1.5 rounded-sm px-2 transition-colors sm:min-w-[150px] sm:px-3 ${
           isSelected
             ? 'bg-selectedEvent text-tertiary-foreground shadow-md'
             : 'bg-secondary text-secondary-foreground hover:bg-secondary/85'
@@ -104,11 +105,11 @@ function UpcomingEventItem(props: {
           props.setSelectedEvent(event)
         }}
       >
-        <span className="flex items-center gap-3">
+        <span className="flex items-center gap-2 sm:gap-3">
           <span className="text-md font-bold tabular-nums leading-none">
             {event.startTime}
           </span>
-          <span className="min-w-[56px] bg-white px-2 py-0.5 text-center text-sm font-bold tabular-nums text-black">
+          <span className="min-w-[48px] bg-white px-1.5 py-0.5 sm:min-w-[56px] sm:px-2 text-center text-sm font-bold tabular-nums text-black">
             {timeToEventStart}
           </span>
         </span>

@@ -985,3 +985,56 @@ body > div.relative.z-50.flex.h-16.w-full.flex-row.items-center.justify-start.bg
     --replay-foreground: 0 0% 100%;
   }
 }
+
+/* Dettaglio risultati sul web (telefono): il componente è quello della cassa
+   retail, con misure fisse pensate per schermi larghi. Qui si riducono testi,
+   numeri dei corridori, medaglie e intestazioni senza toccare la cassa. */
+@media (max-width: 1023.98px) {
+  .results-web .text-\[15px\],
+  .results-web .text-\[16px\] {
+    font-size: 12px;
+  }
+  .results-web .text-\[17px\],
+  .results-web .text-\[18px\] {
+    font-size: 13px;
+  }
+  .results-web .text-\[21px\] {
+    font-size: 15px;
+  }
+  .results-web .text-\[23px\],
+  .results-web .text-\[24px\] {
+    font-size: 16px;
+  }
+  /* quadrato col numero del corridore */
+  .results-web .h-\[33px\].w-\[33px\] {
+    height: 24px;
+    width: 24px;
+  }
+  /* intestazioni delle sezioni (Vincente, Piazzato...) */
+  .results-web .h-\[45px\] {
+    height: 34px;
+  }
+  .results-web .h-\[45px\] .top-\[3px\] {
+    top: -1px;
+  }
+  /* medaglie dell'ordine di arrivo */
+  .results-web .h-11.w-11 {
+    height: 32px;
+    width: 32px;
+  }
+  .results-web .h-11.w-11 img {
+    width: 34px;
+    height: 34px;
+  }
+  .results-web .h-11.w-11 .pb-\[11px\] {
+    padding-bottom: 8px;
+  }
+  /* tasto "mostra replay" */
+  .results-web .h-\[50px\].w-\[300px\] {
+    height: 36px;
+    width: 180px;
+  }
+  .results-web .space-x-3 > :not([hidden]) ~ :not([hidden]) {
+    margin-left: 0.5rem;
+  }
+}

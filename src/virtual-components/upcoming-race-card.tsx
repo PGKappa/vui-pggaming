@@ -829,12 +829,13 @@ export default function UpcomingRaceCard({
   return (
     <>
       <Card className="w-full overflow-hidden shadow-sm">
-        <CardHeader className="flex h-14 flex-row items-center justify-between space-y-0 px-3 py-0">
-          <div className="flex items-center gap-2">
+        <CardHeader className="flex h-14 flex-row items-center justify-between gap-2 space-y-0 px-3 py-0">
+          {/* telefono: tab più compatti, così l'ID resta visibile per intero */}
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
             {Object.entries(tabConfig).map(([key, config]) => (
               <Button
                 key={key}
-                className={`h-10 min-w-[90px] rounded-sm px-3 text-md font-normal uppercase shadow-none sm:min-w-[120px] sm:px-4 ${
+                className={`h-10 min-w-0 rounded-sm px-2 text-[13px] font-normal uppercase shadow-none sm:min-w-[120px] sm:px-4 sm:text-md ${
                   activeTab === key
                     ? 'bg-white text-card-header hover:bg-white hover:opacity-85'
                     : 'border-0 bg-secondary text-secondary-foreground hover:bg-secondary hover:opacity-85'
