@@ -46,7 +46,7 @@ export default function UpcomingRoundCard(props: {
         <span className="text-sm font-bold uppercase tracking-wide">
           {props.round.scheduleName} {t('round')} {props.round.scheduleId}
         </span>
-        <span className="rounded-sm bg-white px-2 py-0.5 text-sm font-bold tabular-nums text-card-header">
+        <span className="bg-white px-2 py-0.5 text-sm font-bold tabular-nums text-card-header">
           3:00
         </span>
       </CardHeader>

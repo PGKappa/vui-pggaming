@@ -108,7 +108,7 @@ function UpcomingEventItem(props: {
           <span className="text-md font-bold tabular-nums leading-none">
             {event.startTime}
           </span>
-          <span className="min-w-[56px] rounded-sm bg-white px-2 py-0.5 text-center text-sm font-bold tabular-nums text-black">
+          <span className="min-w-[56px] bg-white px-2 py-0.5 text-center text-sm font-bold tabular-nums text-black">
             {timeToEventStart}
           </span>
         </span>

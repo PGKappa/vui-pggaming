@@ -112,7 +112,7 @@ export default function EventBets(props: {
                 'HH:mm',
               )}
             </span>
-            <Badge className="mr-[4px] h-[27px] w-[61px] items-center justify-center rounded-sm bg-card-header text-[14px] tabular-nums text-card-header-foreground hover:bg-card-header">
+            <Badge className="mr-[4px] h-[27px] w-[61px] items-center justify-center rounded-none bg-card-header text-[14px] tabular-nums text-card-header-foreground hover:bg-card-header">
               {timeToEventStart}
             </Badge>
           </div>

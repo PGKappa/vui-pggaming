@@ -658,7 +658,7 @@ export default function SearchEventResults({
           className={cn(
             'mr-1 inline-grid shrink-0',
             isWeb &&
-              'mr-0 min-w-0 flex-1 shrink max-lg:order-1 max-lg:col-span-6 max-lg:mr-12',
+              'mr-0 min-w-0 flex-1 shrink max-lg:order-1 max-lg:col-span-6 max-lg:!mr-12',
           )}
         >
           <span
@@ -782,7 +782,7 @@ export default function SearchEventResults({
           className={cn(
             'h-[46px] min-w-0 flex-1 bg-searchResButton text-[16px] font-bold text-bet-foreground hover:opacity-90 disabled:opacity-85 max-[1399px]:text-[14px] min-[1400px]:relative min-[1400px]:left-[26px] min-[1400px]:ml-2 min-[1400px]:mr-4',
             isWeb &&
-              'h-[42px] flex-[0.75] min-[1400px]:left-0 min-[1400px]:ml-0 min-[1400px]:mr-0 max-lg:order-5 max-lg:col-span-2',
+              'h-[42px] flex-[0.75] min-[1400px]:left-0 min-[1400px]:ml-0 min-[1400px]:mr-0 max-lg:order-5 max-lg:col-span-2 max-lg:w-full',
           )}
           disabled={selectedDiscipline === 'NONE'}
           onClick={handleSearch}
@@ -795,7 +795,7 @@ export default function SearchEventResults({
           className={cn(
             'h-[46px] min-w-0 flex-1 bg-searchResButton text-[15px] text-tertiary-foreground max-[1399px]:text-[14px] min-[1400px]:relative min-[1400px]:left-[42px]',
             isWeb &&
-              'h-[42px] flex-[0.75] min-[1400px]:left-0 max-lg:order-6 max-lg:col-span-2',
+              'h-[42px] flex-[0.75] min-[1400px]:left-0 max-lg:order-6 max-lg:col-span-2 max-lg:w-full',
           )}
           disabled={!selectedDate && !selectedDiscipline && !selectedTimeSlot}
           onClick={handleReset}

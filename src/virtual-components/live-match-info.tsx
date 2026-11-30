@@ -285,7 +285,7 @@ export default function LiveMatchInfo(
           <div className="flex min-w-0 flex-row items-center gap-3">
             {/* badge "Live" lampeggiante: la gara nel video è in diretta */}
             <span
-              className="flex shrink-0 animate-pulse items-center gap-1.5 rounded-sm bg-red-600 px-2 py-0.5 text-[11px] font-bold uppercase leading-none tracking-wide text-white"
+              className="flex h-8 shrink-0 animate-pulse items-center gap-1.5 bg-red-600 px-2.5 text-xs font-bold uppercase leading-none tracking-wide text-white"
               title={t('live')}
             >
               <span className="size-2 rounded-full bg-white" />
@@ -310,7 +310,7 @@ export default function LiveMatchInfo(
             <span className="hidden text-xs font-semibold uppercase opacity-75 2xl:inline">
               {t('next_race')}
             </span>
-            <span className="rounded-sm bg-white px-2 py-0.5 text-lg font-bold tabular-nums text-card-foreground">
+            <span className="bg-white px-2 py-0.5 text-lg font-bold tabular-nums text-card-foreground">
               {formattedTime}
             </span>
           </div>
