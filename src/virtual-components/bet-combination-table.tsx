@@ -381,7 +381,7 @@ export default function BetCombinationsTable({
     <Card className="mt-4">
       {/* telefono: titolo sopra, ordina / seleziona tutto / totale sotto a
           tutta larghezza; da sm in su tutto su una riga */}
-      <CardHeader className="flex flex-col gap-2 bg-card-header px-3 py-2 text-accent-foreground max-sm:space-y-0 sm:h-12 sm:flex-row sm:items-center sm:justify-between sm:gap-0 sm:px-4">
+      <CardHeader className="flex flex-col gap-2 space-y-0 bg-card-header px-3 py-2 text-accent-foreground sm:h-12 sm:flex-row sm:items-center sm:justify-between sm:gap-0 sm:px-4">
         <CardTitle className="text-md text-white">{getTitle()}</CardTitle>
         <div className="flex gap-2">
           {/* colonne uguali: i due tasti prendono la larghezza del più lungo */}
