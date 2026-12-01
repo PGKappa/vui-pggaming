@@ -209,7 +209,8 @@ export default function LiveMatchInfo(
               className="size-6 object-contain sm:size-8"
             />
           ),
-          name: `${t('real_greyhounds')} - ${t('track')} 6`,
+          name: t('real_greyhounds'),
+          track: `${t('track')} 6`,
         }
       case Discipline.DOGS8:
         return {
@@ -222,7 +223,8 @@ export default function LiveMatchInfo(
               className="size-6 object-contain sm:size-8"
             />
           ),
-          name: `${t('real_greyhounds')} - ${t('track')} 8`,
+          name: t('real_greyhounds'),
+          track: `${t('track')} 8`,
         }
       case Discipline.HORSES:
         return {
@@ -235,7 +237,8 @@ export default function LiveMatchInfo(
               className="size-6 object-contain sm:size-8"
             />
           ),
-          name: `${t('real_horses')} - ${t('track')} 6`,
+          name: t('real_horses'),
+          track: `${t('track')} 6`,
         }
       default:
         return {
@@ -249,6 +252,7 @@ export default function LiveMatchInfo(
             />
           ),
           name: t('football'),
+          track: null,
         }
     }
   }, [getCurrentDiscipline])
@@ -285,17 +289,25 @@ export default function LiveMatchInfo(
           <div className="flex min-w-0 flex-row items-center gap-2 sm:gap-3">
             {/* badge "Live" lampeggiante: la gara nel video è in diretta */}
             <span
-              className="flex h-8 shrink-0 animate-pulse items-center gap-1.5 bg-red-600 px-2 text-xs font-bold uppercase leading-none tracking-wide text-white sm:px-2.5"
+              className="flex h-6 shrink-0 animate-pulse items-center gap-1 bg-red-600 px-1.5 text-[10px] font-bold uppercase leading-none tracking-wide text-white sm:h-8 sm:gap-1.5 sm:px-2.5 sm:text-xs"
               title={t('live')}
             >
-              <span className="size-2 rounded-full bg-white" />
+              <span className="size-1.5 rounded-full bg-white sm:size-2" />
               Live
             </span>
             {disciplineInfo.icon}
-            {/* mobile: font più piccolo e a capo su due righe invece di
-                tagliare il nome della disciplina */}
+            {/* mobile: font più piccolo, circuito sempre sulla seconda riga;
+                da sm in su tutto su una riga separato da " - " */}
             <span className="text-[10px] font-bold uppercase leading-tight sm:truncate sm:text-xs sm:tracking-wide">
               {disciplineInfo.name}
+              {disciplineInfo.track && (
+                <>
+                  <span className="hidden sm:inline"> - </span>
+                  <span className="block sm:inline">
+                    {disciplineInfo.track}
+                  </span>
+                </>
+              )}
             </span>
           </div>
 
@@ -312,7 +324,7 @@ export default function LiveMatchInfo(
             <span className="hidden text-xs font-semibold uppercase opacity-75 2xl:inline">
               {t('next_race')}
             </span>
-            <span className="bg-white px-2 py-0.5 text-lg font-bold tabular-nums text-card-foreground">
+            <span className="bg-white px-1.5 py-px text-base font-bold tabular-nums text-card-foreground sm:px-2 sm:py-0.5 sm:text-lg">
               {formattedTime}
             </span>
           </div>

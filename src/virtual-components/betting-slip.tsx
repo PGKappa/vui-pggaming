@@ -1236,7 +1236,7 @@ export default function BettingSlip() {
                 </span>
               </div>
 
-              <Separator className="mt-[7px]" />
+              <div className="mt-[7px]" />
 
               {/* tasti importo rapido, come in cassa */}
               <div
@@ -1309,7 +1309,6 @@ export default function BettingSlip() {
                 </div>
               )}
 
-              <Separator />
 
               <div className="relative top-[3px] flex w-full flex-row items-center justify-between px-4 py-3">
                 <span className="text-[17px] font-semibold">
@@ -1602,7 +1601,7 @@ export default function BettingSlip() {
                 </span>
               </div>
 
-              <Separator className="mt-[7px]" />
+              <div className="mt-[7px]" />
 
               <div className="mt-2 flex w-full flex-row items-center justify-between px-4 py-3">
                 <span className="text-[15px] font-semibold">
@@ -1638,7 +1637,6 @@ export default function BettingSlip() {
                 </div>
               )}
 
-              <Separator />
 
               {betTemplate.showMinMaxWin ? (
                 <div className="relative top-[3px] flex w-full flex-col px-4 py-3">
