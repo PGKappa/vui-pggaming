@@ -705,8 +705,7 @@ export default function SearchEventResults({
         <div
           className={cn(
             'ml-1.5 flex shrink-0 flex-row items-center max-[1399px]:ml-1',
-            isWeb &&
-              'ml-0 max-[1399px]:ml-0 max-lg:order-4 max-lg:col-span-2',
+            isWeb && 'ml-0 max-[1399px]:ml-0 max-lg:order-4 max-lg:col-span-2',
           )}
         >
           <Checkbox
@@ -719,8 +718,12 @@ export default function SearchEventResults({
             htmlFor="last10"
             className="mr-[-4px] whitespace-nowrap px-2 py-3 text-[15px] font-semibold text-background max-[1399px]:px-1 max-[1399px]:text-[14px]"
           >
-            <span className="min-[1400px]:hidden">{t('last_10_games_short')}</span>
-            <span className="hidden min-[1400px]:inline">{t('last_10_games')}</span>
+            <span className="min-[1400px]:hidden">
+              {t('last_10_games_short')}
+            </span>
+            <span className="hidden min-[1400px]:inline">
+              {t('last_10_games')}
+            </span>
           </label>
         </div>
 
@@ -743,7 +746,11 @@ export default function SearchEventResults({
               {t('date').toUpperCase()}
             </SelectItem>
             {dates.map((date) => (
-              <SelectItem className="text-[14px] tabular-nums" key={date} value={date}>
+              <SelectItem
+                className="text-[14px] tabular-nums"
+                key={date}
+                value={date}
+              >
                 {date}
               </SelectItem>
             ))}
@@ -760,7 +767,7 @@ export default function SearchEventResults({
             className={cn(
               'h-[46px] min-w-0 flex-1 border-none bg-background pl-[17px] pr-[5px] text-[16px] tabular-nums text-foreground disabled:opacity-95 max-[1399px]:left-0 max-[1399px]:pl-3 max-[1399px]:text-[14px] min-[1400px]:relative min-[1400px]:left-[10px]',
               isWeb &&
-                'h-[42px] min-[1400px]:left-0 max-lg:order-3 max-lg:col-span-3',
+                'h-[42px] max-lg:order-3 max-lg:col-span-3 min-[1400px]:left-0',
             )}
           >
             <SelectValue placeholder={t('time_slot')} />
@@ -770,7 +777,11 @@ export default function SearchEventResults({
               {t('time_slot').toUpperCase()}
             </SelectItem>
             {timeSlots.map((slot) => (
-              <SelectItem className="text-[14px] tabular-nums" key={slot} value={slot}>
+              <SelectItem
+                className="text-[14px] tabular-nums"
+                key={slot}
+                value={slot}
+              >
                 {slot}
               </SelectItem>
             ))}
@@ -782,7 +793,7 @@ export default function SearchEventResults({
           className={cn(
             'h-[46px] min-w-0 flex-1 bg-searchResButton text-[16px] font-bold text-bet-foreground hover:opacity-90 disabled:opacity-85 max-[1399px]:text-[14px] min-[1400px]:relative min-[1400px]:left-[26px] min-[1400px]:ml-2 min-[1400px]:mr-4',
             isWeb &&
-              'h-[42px] flex-[0.75] min-[1400px]:left-0 min-[1400px]:ml-0 min-[1400px]:mr-0 max-lg:order-5 max-lg:col-span-2 max-lg:w-full',
+              'h-[42px] flex-[0.75] max-lg:order-5 max-lg:col-span-2 max-lg:w-full min-[1400px]:left-0 min-[1400px]:ml-0 min-[1400px]:mr-0',
           )}
           disabled={selectedDiscipline === 'NONE'}
           onClick={handleSearch}
@@ -795,7 +806,7 @@ export default function SearchEventResults({
           className={cn(
             'h-[46px] min-w-0 flex-1 bg-searchResButton text-[15px] text-tertiary-foreground max-[1399px]:text-[14px] min-[1400px]:relative min-[1400px]:left-[42px]',
             isWeb &&
-              'h-[42px] flex-[0.75] min-[1400px]:left-0 max-lg:order-6 max-lg:col-span-2 max-lg:w-full',
+              'h-[42px] flex-[0.75] max-lg:order-6 max-lg:col-span-2 max-lg:w-full min-[1400px]:left-0',
           )}
           disabled={!selectedDate && !selectedDiscipline && !selectedTimeSlot}
           onClick={handleReset}
@@ -815,9 +826,7 @@ export default function SearchEventResults({
           (confirmedLastTenGames && rootContext.isLoadingEvents) ? (
             <div className="flex h-full flex-col items-center justify-center pt-4">
               <LoadingSpinner />
-              <p className="mt-4 text-[16px] text-black">
-                {t('loading')}...
-              </p>
+              <p className="mt-4 text-[16px] text-black">{t('loading')}...</p>
             </div>
           ) : filteredEventResults.length > 0 ? (
             <ScrollArea className="pb-20">
@@ -839,20 +848,26 @@ export default function SearchEventResults({
                         <div
                           className={cn(
                             'relative top-1.5 mb-[7px] flex h-[46px] w-full flex-row items-center justify-between space-x-4 pl-[9px] uppercase tabular-nums text-white',
-                            isWeb && 'max-lg:h-auto max-lg:min-h-[46px] max-lg:py-1',
+                            isWeb &&
+                              'max-lg:h-auto max-lg:min-h-[46px] max-lg:py-1',
                           )}
                         >
                           <div
                             className={cn(
                               'flex flex-row items-center space-x-4 pb-[5px] text-[16px] font-semibold',
                               isWeb &&
-                                'max-lg:flex-wrap max-lg:gap-y-0.5 max-lg:space-x-0 max-lg:pb-0 max-lg:text-[13px] max-lg:[&>span+span]:ml-3 max-lg:[&>span+span]:pl-3',
+                                'max-lg:flex-wrap max-lg:gap-y-0.5 max-lg:space-x-0 max-lg:pb-0 max-lg:text-[13px] max-lg:[&>span+span]:!ml-3 max-lg:[&>span+span]:pl-3',
+                              // telefono: titolo della riga più piccolo e separatori più stretti;
+                              // la data (ultimo span) sempre sotto, senza barretta
+                              isWeb &&
+                                'max-sm:text-[11px] max-sm:[&>span+span]:!ml-2 max-sm:[&>span+span]:pl-2 max-sm:[&>span:last-child]:!ml-0 max-sm:[&>span:last-child]:basis-full max-sm:[&>span:last-child]:!border-l-0 max-sm:[&>span:last-child]:!pl-0',
                             )}
                           >
                             <span
                               className={cn(
                                 'whitespace-nowrap text-[16px]',
-                                isWeb && 'max-lg:text-[13px]',
+                                isWeb &&
+                                  'max-lg:text-[13px] max-sm:text-[11px]',
                               )}
                             >
                               {eventResult.discipline === 'DOGS'
@@ -917,7 +932,10 @@ export default function SearchEventResults({
                         </div>
                       </AccordionTrigger>
                       <AccordionContent>
-                        <EventResultDetails eventResult={eventResult} isWeb={isWeb} />
+                        <EventResultDetails
+                          eventResult={eventResult}
+                          isWeb={isWeb}
+                        />
                       </AccordionContent>
                     </AccordionItem>
                   )
@@ -1234,7 +1252,9 @@ function EventResultDetails({
                   }}
                 />
               ) : (
-                <div className="text-neutral-300">{t('no_detailed_results')}</div>
+                <div className="text-neutral-300">
+                  {t('no_detailed_results')}
+                </div>
               )}
             </div>
           </div>
@@ -1242,7 +1262,12 @@ function EventResultDetails({
       }
 
       return (
-        <div className={cn('mb-[-70px] space-y-4 tabular-nums', isWeb && 'results-web')}>
+        <div
+          className={cn(
+            'mb-[-70px] space-y-4 tabular-nums',
+            isWeb && 'results-web',
+          )}
+        >
           {detailedResult.arrival &&
             Array.isArray(detailedResult.arrival) &&
             detailedResult.arrival.length > 0 && (

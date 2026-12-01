@@ -16,6 +16,8 @@ export default function BetEntryToggle(props: {
   bet: Bet
   variant: BetEntryToggleVariants
   className?: string
+  // testo mostrato nel tasto al posto dell'outcome (l'outcome resta invariato per la schedina)
+  label?: string
 }) {
   const { addBet, removeBet, betEntries } = useContext(BetsContext)
 
@@ -99,7 +101,9 @@ export default function BetEntryToggle(props: {
         props.bet.option.decPrice?.toFixed(2) || '0.00'
       ) : (
         <>
-          <span className="font-bold">{props.bet.option.outcome || 'N/A'}</span>
+          <span className="font-bold">
+            {props.label ?? (props.bet.option.outcome || 'N/A')}
+          </span>
 
           {/* <span className="font-bold">{props.marketName}</span> */}
           <span>{props.bet.option.decPrice?.toFixed(2) || '0.00'}</span>

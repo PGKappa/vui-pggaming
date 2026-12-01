@@ -71,8 +71,8 @@ function NavbarContent() {
 
   const tabClass = (path: string) =>
     cn(
-      // mobile: nome su due righe piccole e timer sotto, senza icona
-      'flex h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-sm px-1 text-center text-[10px] font-semibold uppercase leading-tight transition-colors md:flex-row md:gap-2 md:px-3 md:text-sm md:tracking-wide',
+      // mobile: solo icona + numero (6/8) con il timer a destra, senza il nome
+      'flex h-11 min-w-0 flex-1 flex-row items-center justify-center gap-1 rounded-sm px-1 text-center text-[10px] font-semibold uppercase leading-tight transition-colors md:gap-2 md:px-3 md:text-sm md:tracking-wide',
       isActive(path)
         ? 'bg-tertiary text-tertiary-foreground shadow-sm'
         : 'text-navbarBg-foreground/85 hover:bg-white/10 hover:text-navbarBg-foreground',
@@ -85,15 +85,18 @@ function NavbarContent() {
         className={tabClass('/virtual/dogs')}
         prefetch={false}
       >
-        <Image
-          src="/virtual-icons/dog.png"
-          alt="Dogs"
-          width={60}
-          height={33}
-          className="hidden size-7 object-contain md:block"
-          priority
-        />
-        <span>{t('dog6_racing')}</span>
+        <span className="flex items-center gap-1 md:contents">
+          <Image
+            src="/virtual-icons/dog.png"
+            alt="Dogs"
+            width={60}
+            height={33}
+            className="size-6 object-contain md:size-7"
+            priority
+          />
+          <span className="text-sm font-bold md:hidden">6</span>
+        </span>
+        <span className="hidden md:inline">{t('dog6_racing')}</span>
         {/* il timer serve solo sulle discipline non selezionate */}
         {!isActive('/virtual/dogs') && (
           <NextEventTimer discipline={Discipline.DOGS} />
@@ -105,14 +108,17 @@ function NavbarContent() {
         className={tabClass('/virtual/dogs8')}
         prefetch={false}
       >
-        <Image
-          src="/virtual-icons/dog.png"
-          alt="Dogs 8"
-          width={60}
-          height={33}
-          className="hidden size-7 object-contain md:block"
-        />
-        <span>{t('dog8_racing')}</span>
+        <span className="flex items-center gap-1 md:contents">
+          <Image
+            src="/virtual-icons/dog.png"
+            alt="Dogs 8"
+            width={60}
+            height={33}
+            className="size-6 object-contain md:size-7"
+          />
+          <span className="text-sm font-bold md:hidden">8</span>
+        </span>
+        <span className="hidden md:inline">{t('dog8_racing')}</span>
         {/* il timer serve solo sulle discipline non selezionate */}
         {!isActive('/virtual/dogs8') && (
           <NextEventTimer discipline={Discipline.DOGS8} />
@@ -124,15 +130,18 @@ function NavbarContent() {
         className={tabClass('/virtual/horses')}
         prefetch={false}
       >
-        <Image
-          src="/virtual-icons/horse.png"
-          alt="Horses"
-          width={60}
-          height={36}
-          className="hidden size-7 object-contain md:block"
-          priority
-        />
-        <span>{t('horse6_racing')}</span>
+        <span className="flex items-center gap-1 md:contents">
+          <Image
+            src="/virtual-icons/horse.png"
+            alt="Horses"
+            width={60}
+            height={36}
+            className="size-6 object-contain md:size-7"
+            priority
+          />
+          <span className="text-sm font-bold md:hidden">6</span>
+        </span>
+        <span className="hidden md:inline">{t('horse6_racing')}</span>
         {/* il timer serve solo sulle discipline non selezionate */}
         {!isActive('/virtual/horses') && (
           <NextEventTimer discipline={Discipline.HORSES} />
@@ -149,9 +158,9 @@ function NavbarContent() {
           alt="Calcio"
           width={42}
           height={42}
-          className="hidden size-7 object-contain brightness-0 invert md:block"
+          className="size-6 object-contain brightness-0 invert md:size-7"
         />
-        <span>{t('football')}</span>
+        <span className="hidden md:inline">{t('football')}</span>
         {/* il timer serve solo sulle discipline non selezionate */}
         {!isActive('/virtual/calcio') && (
           <NextEventTimer discipline={Discipline.FOOTBALL} />

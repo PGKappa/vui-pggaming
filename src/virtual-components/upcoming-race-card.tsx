@@ -42,6 +42,9 @@ export default function UpcomingRaceCard({
   const trackSize = isDogs8 ? 8 : 6
   const underOverLine = isDogs8 ? '4.5' : '3.5'
   const isCompact = useMediaQuery('(max-width: 767px)')
+  // tablet: schedina nella barra in basso, griglia a tutta larghezza ma
+  // performance e storico più stretti per non scorrere in orizzontale
+  const isTablet = useMediaQuery('(min-width: 768px) and (max-width: 1279px)')
   const [raceInfo, setRaceInfo] = useState<UpcomingRace>()
   const [activeTab, setActiveTab] = useState<TabType>('main')
 
@@ -374,11 +377,12 @@ export default function UpcomingRaceCard({
 
   // mobile: solo partenti + quote, senza performance e storico
   const baseColumns = isCompact
-    ? 'minmax(0, 1.4fr) 1px'
-    : 'minmax(170px, 1.3fr) 1px minmax(150px, 1fr) 1px minmax(180px, 1.2fr) 1px'
-  // mobile, coppie e terzetti: i nomi non ci stanno accanto ai tasti
-  // 1°/2°/3°, resta solo il numero colorato del partente
-  const hideRacerNames = isCompact && activeTab !== 'main'
+    ? '52px 1px'
+    : isTablet
+      ? 'minmax(140px, 1.2fr) 1px minmax(100px, 0.8fr) 1px minmax(170px, 1.1fr) 1px'
+      : 'minmax(170px, 1.3fr) 1px minmax(150px, 1fr) 1px minmax(180px, 1.2fr) 1px'
+  // mobile: niente nomi, resta solo la pettorina col numero del partente
+  const hideRacerNames = isCompact
   const gridTemplateColumns = isCompact
     ? activeTab === 'main'
       ? `${baseColumns} 1fr 1px 1fr 1px 1fr`
@@ -396,7 +400,7 @@ export default function UpcomingRaceCard({
   const renderTableHeader = () => {
     return (
       <div
-        className="grid h-11 items-center bg-card-header text-xs uppercase tracking-wide text-card-header-foreground"
+        className="grid h-11 items-center bg-card-header text-[13px] uppercase tracking-wide text-card-header-foreground"
         style={{
           gridTemplateColumns: gridTemplateColumns,
         }}
@@ -494,7 +498,7 @@ export default function UpcomingRaceCard({
                 track: `${t('track')} ${trackSize}`,
               }}
               variant="racecard"
-              className="h-11 w-full max-w-[110px] text-[14px] font-semibold tabular-nums"
+              className="h-11 w-full max-w-[110px] text-[16px] font-semibold tabular-nums"
             />
           </div>
           <div className="h-full bg-border" />
@@ -520,7 +524,7 @@ export default function UpcomingRaceCard({
                 track: `${t('track')} ${trackSize}`,
               }}
               variant="racecard"
-              className="h-11 w-full max-w-[110px] text-[14px] font-semibold tabular-nums"
+              className="h-11 w-full max-w-[110px] text-[16px] font-semibold tabular-nums"
             />
           </div>
 
@@ -547,7 +551,7 @@ export default function UpcomingRaceCard({
                 track: `${t('track')} ${trackSize}`,
               }}
               variant="racecard"
-              className="h-11 w-full max-w-[110px] text-[14px] font-semibold tabular-nums"
+              className="h-11 w-full max-w-[110px] text-[16px] font-semibold tabular-nums"
             />
           </div>
         </>
@@ -559,7 +563,7 @@ export default function UpcomingRaceCard({
           {/* tasti 1°/2° in un'unica cella con distanza fissa tra
               loro, centrati nella colonna (come nel retail) */}
           <div
-            className={`flex cursor-pointer items-center justify-center gap-2 px-1 py-1.5 sm:gap-24 ${isAnyOrderMode ? 'bg-muted' : ''}`}
+            className={`flex cursor-pointer items-center justify-center gap-2 px-1 py-1.5 sm:gap-2 xl:gap-24 ${isAnyOrderMode ? 'bg-muted' : ''}`}
             style={{ gridColumn: 'span 2' }}
             onClick={handleMarketTypeToggle}
           >
@@ -573,7 +577,7 @@ export default function UpcomingRaceCard({
                   : ''
               }`}
             >
-              <span className="text-[14px]">1°</span>
+              <span className="text-[17px]">1°</span>
             </Toggle>
             <Toggle
               pressed={position2Selection.includes(racer.number)}
@@ -585,7 +589,7 @@ export default function UpcomingRaceCard({
                   : ''
               }`}
             >
-              <span className="text-[14px]">2°</span>
+              <span className="text-[17px]">2°</span>
             </Toggle>
           </div>
 
@@ -625,7 +629,7 @@ export default function UpcomingRaceCard({
           {/* tasti 1°/2°/3° in un'unica cella: da sm stessa distanza tra
               i tasti e dai bordi della colonna */}
           <div
-            className={`flex cursor-pointer items-center justify-center gap-2 px-1 py-1.5 sm:justify-evenly sm:gap-0 ${isAnyOrderMode ? 'bg-muted' : ''}`}
+            className={`flex cursor-pointer items-center justify-center gap-2 px-1 py-1.5 sm:justify-evenly sm:gap-1 xl:gap-0 ${isAnyOrderMode ? 'bg-muted' : ''}`}
             style={{ gridColumn: 'span 3' }}
             onClick={handleMarketTypeToggle}
           >
@@ -633,37 +637,37 @@ export default function UpcomingRaceCard({
               pressed={position1Selection.includes(racer.number)}
               onPressedChange={() => togglePosition1Selection(racer.number)}
               onClick={(e) => e.stopPropagation()}
-              className={`h-11 w-full max-w-[90px] text-sm font-semibold sm:w-[90px] ${
+              className={`h-11 w-full max-w-[90px] text-sm font-semibold xl:w-[90px] ${
                 position1Selection.includes(racer.number)
                   ? 'bg-bet text-bet-foreground'
                   : ''
               }`}
             >
-              <span className="text-[14px]">1°</span>
+              <span className="text-[17px]">1°</span>
             </Toggle>
             <Toggle
               pressed={position2Selection.includes(racer.number)}
               onPressedChange={() => togglePosition2Selection(racer.number)}
               onClick={(e) => e.stopPropagation()}
-              className={`h-11 w-full max-w-[90px] text-sm font-semibold sm:w-[90px] ${
+              className={`h-11 w-full max-w-[90px] text-sm font-semibold xl:w-[90px] ${
                 position2Selection.includes(racer.number)
                   ? 'bg-bet text-bet-foreground'
                   : ''
               }`}
             >
-              <span className="text-[14px]">2°</span>
+              <span className="text-[17px]">2°</span>
             </Toggle>
             <Toggle
               pressed={position3Selection.includes(racer.number)}
               onPressedChange={() => togglePosition3Selection(racer.number)}
               onClick={(e) => e.stopPropagation()}
-              className={`h-11 w-full max-w-[90px] text-sm font-semibold sm:w-[90px] ${
+              className={`h-11 w-full max-w-[90px] text-sm font-semibold xl:w-[90px] ${
                 position3Selection.includes(racer.number)
                   ? 'bg-bet text-bet-foreground'
                   : ''
               }`}
             >
-              <span className="text-[14px]">3°</span>
+              <span className="text-[17px]">3°</span>
             </Toggle>
           </div>
 
@@ -735,7 +739,7 @@ export default function UpcomingRaceCard({
                     track: `${t('track')} ${trackSize}`,
                   }}
                   variant="matchcard"
-                  className="h-11 w-full text-[14px]"
+                  className="h-11 w-full text-[16px] [&>span:first-child]:text-[14px]"
                 />
               </div>
 
@@ -757,7 +761,7 @@ export default function UpcomingRaceCard({
                     track: `${t('track')} ${trackSize}`,
                   }}
                   variant="matchcard"
-                  className="h-11 w-full text-[14px]"
+                  className="h-11 w-full text-[16px] [&>span:first-child]:text-[14px]"
                 />
               </div>
             </div>
@@ -792,7 +796,7 @@ export default function UpcomingRaceCard({
                     track: `${t('track')} ${trackSize}`,
                   }}
                   variant="matchcard"
-                  className="h-11 w-full text-[14px]"
+                  className="h-11 w-full text-[16px] [&>span:first-child]:text-[14px]"
                 />
               </div>
 
@@ -816,7 +820,7 @@ export default function UpcomingRaceCard({
                     track: `${t('track')} ${trackSize}`,
                   }}
                   variant="matchcard"
-                  className="h-11 w-full text-[14px]"
+                  className="h-11 w-full text-[16px] [&>span:first-child]:text-[14px]"
                 />
               </div>
             </div>
@@ -835,7 +839,7 @@ export default function UpcomingRaceCard({
             {Object.entries(tabConfig).map(([key, config]) => (
               <Button
                 key={key}
-                className={`h-10 min-w-0 rounded-sm px-2 text-[13px] font-normal uppercase shadow-none sm:min-w-[120px] sm:px-4 sm:text-md ${
+                className={`h-10 min-w-0 rounded-sm px-2 text-[14px] font-normal uppercase shadow-none sm:min-w-[120px] sm:px-4 ${
                   activeTab === key
                     ? 'bg-white text-card-header hover:bg-white hover:opacity-85'
                     : 'border-0 bg-secondary text-secondary-foreground hover:bg-secondary hover:opacity-85'
@@ -859,7 +863,7 @@ export default function UpcomingRaceCard({
 
         <CardContent>
           <div className="overflow-x-auto">
-            <div className={isCompact ? undefined : 'min-w-[800px]'}>
+            <div className={isCompact ? undefined : 'xl:min-w-[800px]'}>
               {renderTableHeader()}
 
               <div>
@@ -892,7 +896,7 @@ export default function UpcomingRaceCard({
                           </div>
                           {!hideRacerNames && (
                             <div className="min-w-0">
-                              <div className="truncate text-[12px] font-semibold">
+                              <div className="truncate text-[15px] font-semibold">
                                 {racer.name}
                               </div>
                             </div>
@@ -905,9 +909,9 @@ export default function UpcomingRaceCard({
                       {!isCompact && (
                         <>
                           {/* Performance */}
-                          <div className="flex items-center justify-center px-4 py-2">
+                          <div className="flex items-center justify-center px-3 py-2 xl:px-4">
                             <div className="flex w-full max-w-[180px] flex-col items-center gap-1">
-                              <span className="text-sm font-semibold tabular-nums">
+                              <span className="text-[13px] font-semibold tabular-nums">
                                 {racer.performance}%
                               </span>
                               <Progress
@@ -921,7 +925,7 @@ export default function UpcomingRaceCard({
 
                           {/* Storico */}
                           <div className="flex items-center justify-center">
-                            <div className="flex items-center justify-center gap-1.5">
+                            <div className="flex items-center justify-center gap-1 xl:gap-1.5">
                               <MedalsHistory history={racer.history} />
                             </div>
                           </div>

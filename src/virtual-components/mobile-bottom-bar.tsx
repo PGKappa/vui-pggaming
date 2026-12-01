@@ -4,7 +4,7 @@
 // raggiungibile col pollice, per le tre cose che servono mentre si gioca.
 //   [ Le mie scommesse ]  [   SCHEDINA (n)   ]  [ Classifica ]  ← solo calcio
 // La schedina si apre come foglio dal basso quasi a tutto schermo; si chiude
-// con la maniglia in alto o toccando fuori.
+// trascinandola verso il basso (vaul) o toccando fuori, senza tasto X.
 import { BetsContext } from '@/virtual-contexts/bets-context'
 import { cn } from '@/virtual-lib/utils'
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden'
@@ -13,23 +13,17 @@ import { useRouter } from 'next/navigation'
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BettingSlip } from './lazy-components'
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-  SheetTrigger,
-} from './ui/sheet'
+import { Drawer } from 'vaul'
 
 /** altezza della barra: le pagine lasciano questo spazio in fondo */
 export const MOBILE_BAR_SPACE =
-  'mb-[calc(4rem+env(safe-area-inset-bottom))] lg:mb-0'
+  'mb-[calc(4rem+env(safe-area-inset-bottom))] xl:mb-0'
 
 const sideItemClass =
   'flex h-12 w-20 shrink-0 flex-col items-center justify-center gap-0.5 rounded-sm text-[10px] font-semibold uppercase leading-tight text-navbarBg-foreground/85 transition-colors active:bg-white/10'
 
-/** foglio dal basso con maniglia di chiusura, comune a schedina e classifica */
+/** foglio dal basso, comune a schedina e classifica: si chiude trascinandolo
+ *  verso il basso (anche dal contenuto, quando è già in cima) o toccando fuori */
 export function MobileSheet(props: {
   title: string
   trigger: ReactNode
@@ -38,28 +32,28 @@ export function MobileSheet(props: {
   onOpenChange?: (open: boolean) => void
 }) {
   return (
-    <Sheet open={props.open} onOpenChange={props.onOpenChange}>
-      <SheetTrigger asChild>{props.trigger}</SheetTrigger>
-      <SheetContent
-        side="bottom"
-        // il tasto X di default copre l'intestazione: si chiude dalla maniglia
-        className="flex h-[92dvh] flex-col gap-0 overflow-hidden rounded-t-lg border-0 p-0 [&>button:last-child]:hidden"
-      >
-        <VisuallyHidden>
-          <SheetTitle>{props.title}</SheetTitle>
-          <SheetDescription />
-        </VisuallyHidden>
-        <SheetClose
-          className="flex h-7 w-full shrink-0 items-center justify-center bg-card-header text-card-header-foreground/70"
-          aria-label={props.title}
+    <Drawer.Root open={props.open} onOpenChange={props.onOpenChange}>
+      <Drawer.Trigger asChild>{props.trigger}</Drawer.Trigger>
+      <Drawer.Portal>
+        <Drawer.Overlay className="fixed inset-0 z-50 bg-black/80" />
+        <Drawer.Content
+          // tablet: foglio centrato e non largo quanto lo schermo
+          className="fixed inset-x-0 bottom-0 z-50 flex h-[92dvh] flex-col overflow-hidden bg-background outline-none md:mx-auto md:max-w-[600px]"
         >
-          <span className="h-1 w-10 rounded-full bg-current" />
-        </SheetClose>
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-          {props.children}
-        </div>
-      </SheetContent>
-    </Sheet>
+          <VisuallyHidden>
+            <Drawer.Title>{props.title}</Drawer.Title>
+            <Drawer.Description />
+          </VisuallyHidden>
+          {/* maniglia: indica che il foglio si trascina giù per chiuderlo */}
+          <div className="flex h-7 w-full shrink-0 items-center justify-center bg-card-header text-card-header-foreground/70">
+            <span className="h-1 w-10 rounded-full bg-current" />
+          </div>
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+            {props.children}
+          </div>
+        </Drawer.Content>
+      </Drawer.Portal>
+    </Drawer.Root>
   )
 }
 
@@ -88,7 +82,7 @@ export default function MobileBottomBar(props: {
   }, [count])
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 bg-navbarBg px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 shadow-[0_-2px_8px_rgba(0,0,0,0.25)] lg:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 bg-navbarBg px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 shadow-[0_-2px_8px_rgba(0,0,0,0.25)] xl:hidden">
       <button
         type="button"
         className={sideItemClass}

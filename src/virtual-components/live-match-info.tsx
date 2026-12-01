@@ -206,7 +206,7 @@ export default function LiveMatchInfo(
               alt="Dogs"
               width={64}
               height={64}
-              className="size-8 object-contain"
+              className="size-6 object-contain sm:size-8"
             />
           ),
           name: `${t('real_greyhounds')} - ${t('track')} 6`,
@@ -219,7 +219,7 @@ export default function LiveMatchInfo(
               alt="Dogs 8"
               width={64}
               height={64}
-              className="size-8 object-contain"
+              className="size-6 object-contain sm:size-8"
             />
           ),
           name: `${t('real_greyhounds')} - ${t('track')} 8`,
@@ -232,7 +232,7 @@ export default function LiveMatchInfo(
               alt="Horses"
               width={64}
               height={64}
-              className="size-8 object-contain"
+              className="size-6 object-contain sm:size-8"
             />
           ),
           name: `${t('real_horses')} - ${t('track')} 6`,
@@ -245,7 +245,7 @@ export default function LiveMatchInfo(
               alt="Football"
               width={64}
               height={64}
-              className="size-7 object-contain brightness-0 invert"
+              className="size-6 object-contain brightness-0 invert sm:size-7"
             />
           ),
           name: t('football'),
@@ -281,18 +281,20 @@ export default function LiveMatchInfo(
             : ''
         }`}
       >
-        <div className="flex min-w-0 flex-1 basis-full items-center justify-between gap-3 lg:col-span-2 lg:basis-auto lg:pl-3">
-          <div className="flex min-w-0 flex-row items-center gap-3">
+        <div className="flex min-w-0 flex-1 basis-full items-center justify-between gap-2 sm:gap-3 lg:col-span-2 lg:basis-auto lg:pl-3">
+          <div className="flex min-w-0 flex-row items-center gap-2 sm:gap-3">
             {/* badge "Live" lampeggiante: la gara nel video è in diretta */}
             <span
-              className="flex h-8 shrink-0 animate-pulse items-center gap-1.5 bg-red-600 px-2.5 text-xs font-bold uppercase leading-none tracking-wide text-white"
+              className="flex h-8 shrink-0 animate-pulse items-center gap-1.5 bg-red-600 px-2 text-xs font-bold uppercase leading-none tracking-wide text-white sm:px-2.5"
               title={t('live')}
             >
               <span className="size-2 rounded-full bg-white" />
               Live
             </span>
             {disciplineInfo.icon}
-            <span className="truncate text-xs font-bold uppercase tracking-wide">
+            {/* mobile: font più piccolo e a capo su due righe invece di
+                tagliare il nome della disciplina */}
+            <span className="text-[10px] font-bold uppercase leading-tight sm:truncate sm:text-xs sm:tracking-wide">
               {disciplineInfo.name}
             </span>
           </div>

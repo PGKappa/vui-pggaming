@@ -33,7 +33,7 @@ function AppContent({ children }: { children: React.ReactNode }) {
   // codice della schedina (caricato a parte) scaricato subito, in parallelo
   // alla chiamata della cassa: quando la pagina è pronta lo è anche lei
   useEffect(() => {
-    if (window.matchMedia('(min-width: 1024px)').matches) preloadBettingSlip()
+    if (window.matchMedia('(min-width: 1280px)').matches) preloadBettingSlip()
   }, [])
   return (
     <body
@@ -55,7 +55,7 @@ function AppContent({ children }: { children: React.ReactNode }) {
 
       <Toaster
         position={
-          typeof window !== 'undefined' && window.innerWidth >= 1024
+          typeof window !== 'undefined' && window.innerWidth >= 1280
             ? 'top-right'
             : 'top-center'
         }

@@ -27,9 +27,9 @@ export default function LatecomersDialog({
   const formatRacers = (racers: number[]) => {
     return racers.map((racerNumber) => {
       return (
-        <div key={racerNumber} className="flex items-center gap-2">
+        <div key={racerNumber} className="flex shrink-0 items-center">
           <div
-            className="flex h-8 w-8 items-center justify-center rounded text-xl font-bold"
+            className="flex size-7 items-center justify-center rounded text-lg font-bold sm:size-8 sm:text-xl"
             style={getRacerColors(racerNumber, discipline).style}
           >
             {racerNumber}
@@ -102,15 +102,18 @@ export default function LatecomersDialog({
               <TableBody>
                 {latecomersData.map((item, index) => (
                   <TableRow key={index} className="border-b border-gray-200">
-                    <TableCell className="border-r border-gray-300 p-4 text-center text-md font-medium text-black">
+                    <TableCell className="border-r border-gray-300 px-2 py-4 text-center text-md font-medium text-black sm:p-4">
                       {item.market}
                     </TableCell>
-                    <TableCell className="border-r border-gray-300 p-4">
-                      <div className="ml-[15px] flex flex-wrap justify-start gap-4">
+                    <TableCell className="border-r border-gray-300 px-2 py-4 sm:p-4">
+                      {/* sempre su una riga, in ordine come su desktop; su
+                          telefono la cella è divisa in 3 parti uguali, così
+                          le pettorine sono equidistanti e allineate tra le righe */}
+                      <div className="grid grid-cols-3 justify-items-center sm:ml-[15px] sm:flex sm:flex-nowrap sm:justify-start sm:gap-4">
                         {formatRacers(item.racers)}
                       </div>
                     </TableCell>
-                    <TableCell className="p-4 text-center text-md font-bold text-black">
+                    <TableCell className="px-2 py-4 text-center text-md font-bold text-black sm:p-4">
                       {item.delay}
                     </TableCell>
                   </TableRow>

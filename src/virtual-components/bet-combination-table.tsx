@@ -384,36 +384,39 @@ export default function BetCombinationsTable({
       <CardHeader className="flex flex-col gap-2 bg-card-header px-3 py-2 text-accent-foreground max-sm:space-y-0 sm:h-12 sm:flex-row sm:items-center sm:justify-between sm:gap-0 sm:px-4">
         <CardTitle className="text-md text-white">{getTitle()}</CardTitle>
         <div className="flex gap-2">
-          <Button
-            variant="secondary"
-            className="h-9 min-w-0 flex-1 px-2 text-xs font-bold text-white sm:h-8 sm:w-32 sm:flex-none sm:px-3"
-            onClick={handleSortClick}
-          >
-            {getSortButtonText()}
-          </Button>
-          <Button
-            variant="secondary"
-            className="h-9 min-w-0 flex-1 px-2 text-xs font-bold sm:h-8 sm:w-32 sm:flex-none sm:px-3"
-            onClick={() => {
-              if (allBetsSelected) {
-                removeBets(
-                  marketName,
-                  combinations.map((bet) => ({
-                    option: bet.option,
-                    teams: bet.competitors,
-                    discipline: bet.discipline,
-                    eventNumber: bet.event.number,
-                  })),
-                )
-              } else {
-                addBets(marketName, combinations)
-              }
-            }}
-          >
-            {allBetsSelected
-              ? `${t('deselect_all').toUpperCase()}`
-              : `${t('select_all').toUpperCase()}`}
-          </Button>
+          {/* colonne uguali: i due tasti prendono la larghezza del più lungo */}
+          <div className="grid min-w-0 flex-1 auto-cols-fr grid-flow-col gap-2 sm:flex-none">
+            <Button
+              variant="secondary"
+              className="h-9 min-w-0 px-3 text-xs font-bold text-white sm:h-8"
+              onClick={handleSortClick}
+            >
+              {getSortButtonText()}
+            </Button>
+            <Button
+              variant="secondary"
+              className="h-9 min-w-0 px-3 text-xs font-bold sm:h-8"
+              onClick={() => {
+                if (allBetsSelected) {
+                  removeBets(
+                    marketName,
+                    combinations.map((bet) => ({
+                      option: bet.option,
+                      teams: bet.competitors,
+                      discipline: bet.discipline,
+                      eventNumber: bet.event.number,
+                    })),
+                  )
+                } else {
+                  addBets(marketName, combinations)
+                }
+              }}
+            >
+              {allBetsSelected
+                ? `${t('deselect_all').toUpperCase()}`
+                : `${t('select_all').toUpperCase()}`}
+            </Button>
+          </div>
 
           <div className="flex h-9 min-w-[48px] shrink-0 items-center justify-center rounded bg-accent-foreground px-3 text-accent sm:h-8">
             <span className="text-xs font-bold">{combinations.length}</span>
@@ -429,8 +432,15 @@ export default function BetCombinationsTable({
               key={bet.option.outcome}
               marketName={marketName}
               bet={bet}
+              // solo la combinazione (es. 1-2), senza il testo "ordine libero"
+              label={bet.option.outcome?.split(' ')[0]}
               variant="racecombination"
-              className="w-18 h-[52px] justify-center gap-1 text-[14px] leading-tight max-lg:h-14 max-lg:w-full max-lg:min-w-0 max-lg:whitespace-nowrap max-lg:px-1 max-lg:py-1.5 max-lg:text-[14px] max-lg:tabular-nums"
+              className={`w-18 h-[52px] justify-center gap-1 leading-tight max-lg:h-14 max-lg:w-full max-lg:min-w-0 max-lg:whitespace-nowrap max-lg:px-1 max-lg:py-1.5 max-lg:tabular-nums ${
+                // quote "in ordine" (accoppiata/trio) più piccole
+                marketType === 'exacta' || marketType === 'trifecta'
+                  ? 'text-[14px]'
+                  : 'text-[16px]'
+              }`}
             />
           ))}
         </div>

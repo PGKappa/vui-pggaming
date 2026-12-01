@@ -41,7 +41,7 @@ export default function Home() {
   return (
     <>
       <div
-        className={`mx-auto ${MOBILE_BAR_SPACE} grid w-full max-w-[1920px] grid-cols-1 items-start gap-3 bg-columnL-background p-2 text-columnL-foreground sm:p-3 lg:grid-cols-[minmax(0,1fr)_400px]`}
+        className={`mx-auto ${MOBILE_BAR_SPACE} grid w-full max-w-[1920px] grid-cols-1 items-start gap-3 bg-columnL-background p-2 text-columnL-foreground sm:p-3 xl:grid-cols-[minmax(0,1fr)_400px]`}
       >
         {/* First column - contenuto principale */}
         <div className="flex min-w-0 flex-col items-center gap-3">
@@ -91,7 +91,7 @@ export default function Home() {
         </div>
 
         {/* Second column - Betting slip */}
-        <div className="hidden lg:block lg:h-[max(calc(100vh-84px),716px)] [@media(min-height:800px)]:lg:sticky [@media(min-height:800px)]:lg:top-3">
+        <div className="hidden xl:block xl:h-[max(calc(100vh-84px),716px)] [@media(min-height:800px)]:xl:sticky [@media(min-height:800px)]:xl:top-3">
           <div className="h-full">
             <DesktopBettingSlip />
           </div>

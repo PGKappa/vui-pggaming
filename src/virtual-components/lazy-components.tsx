@@ -36,12 +36,12 @@ export const BettingSlip = dynamic(loadBettingSlip, {
 })
 
 /**
- * Schedina della colonna destra, solo da lg in su. Prima restava montata
+ * Schedina della colonna destra, solo da xl in su (tablet: barra in basso). Prima restava montata
  * (nascosta) anche su mobile, dove la schedina è già nel foglio della barra
  * in basso: calcoli e controlli giravano due volte per niente.
  */
 export function DesktopBettingSlip() {
-  const isDesktop = useMediaQuery('(min-width: 1024px)')
+  const isDesktop = useMediaQuery('(min-width: 1280px)')
   return isDesktop ? <BettingSlip /> : null
 }
 
