@@ -435,11 +435,12 @@ export default function BetCombinationsTable({
               // solo la combinazione (es. 1-2), senza il testo "ordine libero"
               label={bet.option.outcome?.split(' ')[0]}
               variant="racecombination"
-              className={`w-18 h-[52px] justify-center gap-1 leading-tight max-lg:h-14 max-lg:w-full max-lg:min-w-0 max-lg:whitespace-nowrap max-lg:px-1 max-lg:py-1.5 max-lg:tabular-nums ${
-                // quote "in ordine" (accoppiata/trio) più piccole
+              className={`w-18 h-[52px] justify-center max-lg:h-14 max-lg:w-full max-lg:min-w-0 max-lg:whitespace-nowrap max-lg:px-1 max-lg:py-1.5 max-lg:tabular-nums ${
+                // quote "in ordine" (accoppiata/trio) più piccole, con
+                // combinazione e quota più vicine
                 marketType === 'exacta' || marketType === 'trifecta'
-                  ? 'text-[14px]'
-                  : 'text-[16px]'
+                  ? 'gap-2 text-[14px] leading-none'
+                  : 'gap-1 text-[16px] leading-tight'
               }`}
             />
           ))}
