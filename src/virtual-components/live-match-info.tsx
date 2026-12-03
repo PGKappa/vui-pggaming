@@ -273,15 +273,16 @@ export default function LiveMatchInfo(
     <>
       {/* Corse: su desktop la barra segue la griglia video (2/3) + ultimi
           risultati (1/3), così "Prossima corsa" finisce dove finisce il video
-          e i tasti stanno sopra gli ultimi risultati. Se i tasti non entrano
-          nel terzo, la colonna destra si allarga quanto serve invece di
-          sovrapporsi all'orario; sotto xl i tasti hanno testo più piccolo e
-          sotto 2xl si nasconde la scritta "Prossima corsa". Sotto lg (tablet e
+          e i tasti stanno sopra gli ultimi risultati, a ogni risoluzione: le
+          tre colonne sono sempre uguali (come la griglia del video) e sono i
+          tasti a rimpicciolirsi (testo e padding scalano con la larghezza).
+          La scritta "Prossima corsa" resta sempre visibile da sm in su (se
+          manca spazio si accorcia il nome del circuito). Sotto lg (tablet e
           mobile) va su due righe: titolo e orario, poi tasti e accordion */}
       <div
         className={`flex min-h-12 w-full flex-wrap items-center gap-x-3 gap-y-2 bg-card-header px-3 py-2 text-card-header-foreground shadow-sm lg:h-12 lg:flex-nowrap lg:py-0 ${
           shouldShowLatecomersButton
-            ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(max-content,1fr)] lg:px-0'
+            ? 'lg:grid lg:grid-cols-3 lg:px-0'
             : ''
         }`}
       >
@@ -321,7 +322,7 @@ export default function LiveMatchInfo(
                 <span className="ml-1 opacity-75">-</span>
               </span>
             )}
-            <span className="hidden text-xs font-semibold uppercase opacity-75 2xl:inline">
+            <span className="hidden whitespace-nowrap text-xs font-semibold uppercase opacity-75 sm:inline">
               {t('next_race')}
             </span>
             <span className="bg-white px-1.5 py-px text-base font-bold tabular-nums text-card-foreground sm:px-2 sm:py-0.5 sm:text-lg">
@@ -333,15 +334,15 @@ export default function LiveMatchInfo(
         {(shouldShowLatecomersButton || onToggleMedia) && (
           // lg: separatore grigio a tutta altezza tra orario e tasti (come
           // quelli dell'intestazione della tabella quote), a metà del gap
-          <div className="flex w-full shrink-0 items-center justify-end gap-3 lg:relative lg:w-auto lg:self-stretch lg:pr-3 lg:before:absolute lg:before:inset-y-0 lg:before:-left-[6.5px] lg:before:w-px lg:before:bg-white/15 lg:before:content-['']">
-            {/* i tre tasti hanno la stessa larghezza (1fr) e riempiono la
-                colonna: il primo parte dove inizia la tabella ultimi
-                risultati */}
+          <div className="flex w-full shrink-0 items-center justify-end gap-3 lg:relative lg:w-auto lg:min-w-0 lg:gap-1.5 2xl:gap-3 lg:self-stretch lg:pr-3 lg:before:absolute lg:before:inset-y-0 lg:before:-left-[6.5px] lg:before:w-px lg:before:bg-white/15 lg:before:content-['']">
+            {/* i tre tasti riempiono la colonna: il primo parte dove inizia
+                la tabella ultimi risultati. Larghezza uguale (1fr) quando
+                c'è spazio, altrimenti ognuno almeno quanto il suo testo */}
             {shouldShowLatecomersButton && (
-              <div className="grid flex-1 grid-cols-3 gap-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none lg:gap-3">
+              <div className="grid flex-1 grid-cols-3 gap-2 lg:min-w-0 lg:grid-cols-[repeat(3,minmax(max-content,1fr))] lg:gap-1 2xl:gap-2 min-[1800px]:gap-3">
                 <button
                   type="button"
-                  className="flex h-9 items-center justify-center rounded-sm bg-secondary px-1 text-center text-[11px] font-semibold uppercase leading-tight text-secondary-foreground transition-opacity hover:opacity-85 sm:px-2 sm:text-xs lg:whitespace-nowrap xl:px-3 xl:text-sm"
+                  className="flex h-9 items-center justify-center rounded-sm bg-secondary px-1 text-center text-[11px] font-semibold uppercase leading-tight text-secondary-foreground transition-opacity hover:opacity-85 sm:px-2 sm:text-xs lg:whitespace-nowrap xl:px-1.5 xl:text-[10px] min-[1440px]:text-[11px] 2xl:px-2 2xl:text-xs min-[1800px]:px-3 min-[1800px]:text-sm"
                   onClick={() => setIsLatecomersOpen(true)}
                   title={t('latecomers')}
                 >
@@ -350,7 +351,7 @@ export default function LiveMatchInfo(
 
                 <button
                   type="button"
-                  className="flex h-9 items-center justify-center rounded-sm bg-secondary px-1 text-center text-[11px] font-semibold uppercase leading-tight text-secondary-foreground transition-opacity hover:opacity-85 sm:px-2 sm:text-xs lg:whitespace-nowrap xl:px-3 xl:text-sm"
+                  className="flex h-9 items-center justify-center rounded-sm bg-secondary px-1 text-center text-[11px] font-semibold uppercase leading-tight text-secondary-foreground transition-opacity hover:opacity-85 sm:px-2 sm:text-xs lg:whitespace-nowrap xl:px-1.5 xl:text-[10px] min-[1440px]:text-[11px] 2xl:px-2 2xl:text-xs min-[1800px]:px-3 min-[1800px]:text-sm"
                   onClick={openSearchResults}
                   title={t('results')}
                 >
@@ -359,7 +360,7 @@ export default function LiveMatchInfo(
 
                 <button
                   type="button"
-                  className="flex h-9 items-center justify-center rounded-sm bg-secondary px-1 text-center text-[11px] font-semibold uppercase leading-tight text-secondary-foreground transition-opacity hover:opacity-85 sm:px-2 sm:text-xs lg:whitespace-nowrap xl:px-3 xl:text-sm"
+                  className="flex h-9 items-center justify-center rounded-sm bg-secondary px-1 text-center text-[11px] font-semibold uppercase leading-tight text-secondary-foreground transition-opacity hover:opacity-85 sm:px-2 sm:text-xs lg:whitespace-nowrap xl:px-1.5 xl:text-[10px] min-[1440px]:text-[11px] 2xl:px-2 2xl:text-xs min-[1800px]:px-3 min-[1800px]:text-sm"
                   onClick={() => setIsInfoOpen(true)}
                   title={t('game_rules')}
                 >

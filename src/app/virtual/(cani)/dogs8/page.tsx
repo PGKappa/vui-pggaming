@@ -8,6 +8,7 @@ import { UpcomingEventsCarousel } from '@/virtual-components/upcoming-events-car
 import UpcomingRaceCard from '@/virtual-components/upcoming-race-card'
 import VideoStreamCard from '@/virtual-components/video-stream-card'
 import PreviousResultsCard from '@/virtual-components/previous-results-card'
+import MediaCollapse from '@/virtual-components/media-collapse'
 import { RootContext } from '@/virtual-contexts/root-context'
 import { Discipline, UpcomingEvent } from '@/virtual-lib/types'
 import useAutoAdvanceEvent from '@/virtual-lib/use-auto-advance-event'
@@ -47,15 +48,15 @@ export default function Home() {
       >
         {/* First column - contenuto principale */}
         <div className="flex min-w-0 flex-col items-center gap-3">
-          <div className="flex w-full flex-col gap-3">
+          <div className="flex w-full flex-col">
             <LiveMatchInfo
               mediaOpen={mediaOpen}
               onToggleMedia={() => setMediaOpen((open) => !open)}
             />
             {/* Video e Previous Results in due colonne affiancate; chiusi
-                vengono smontati, così il video non scarica il flusso */}
-            {mediaOpen && (
-              <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+                vengono smontati (dopo l'animazione), così il video non scarica il flusso */}
+            <MediaCollapse open={mediaOpen}>
+              <div className="grid grid-cols-1 gap-3 pt-3 lg:grid-cols-3">
                 <div className="lg:col-span-2">
                   <VideoStreamCard
                     streamUrl={liveRound?.streamUrl}
@@ -73,7 +74,7 @@ export default function Home() {
                   </div>
                 </div>
               </div>
-            )}
+            </MediaCollapse>
           </div>
           {/* Carosello eventi a tutta larghezza */}
           <div className="w-full min-w-0">
