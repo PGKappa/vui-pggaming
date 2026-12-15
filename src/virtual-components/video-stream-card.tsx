@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic'
 import { Maximize, Minimize, Power, VideoOff } from 'lucide-react'
 import { useContext, useEffect, useRef, useState } from 'react'
 import LoadingSpinner from './loading-spinner'
+import HlsVideo from './hls-video'
 import { Discipline } from '@/virtual-lib/types'
 import { getDisciplineStream } from '@/virtual-lib/channels'
 import { RootContext } from '@/virtual-contexts/root-context'
@@ -12,6 +13,8 @@ const ReactPlayer = dynamic(() => import('react-player'), { ssr: false })
 
 // una pagina HTML (viewer) va in iframe, un flusso video nel player
 const isViewerPage = (url: string) => /\.html?(\?|#|$)/i.test(url)
+
+const isHlsStream = (url: string) => /\.m3u8($|\?|#)/i.test(url)
 
 export default function VideoStreamCard(props: {
   streamUrl?: string | undefined
@@ -36,14 +39,51 @@ export default function VideoStreamCard(props: {
   const allFailed = failedKey === urlsKey && urlsKey !== ''
   const videoUrl = allFailed ? undefined : urls?.[urlIndex]
 
-  const handlePlayerError = (_error: unknown, data?: { fatal?: boolean }) => {
-    if (data && data.fatal === false) return
+  
+  const [reloadKey, setReloadKey] = useState(0)
+
+  
+  const nextStream = () => {
     if (urls && urlIndex + 1 < urls.length) {
       setUrlIndex(urlIndex + 1)
     } else {
       setFailedKey(urlsKey)
     }
   }
+
+  const handlePlayerError = (error: unknown, data?: { fatal?: boolean }) => {
+    if (
+      error instanceof DOMException &&
+      (error.name === 'AbortError' || error.name === 'NotAllowedError')
+    ) {
+      return
+    }
+    if (data && data.fatal === false) return
+    nextStream()
+  }
+
+  useEffect(() => {
+    const onVisibilityChange = () => {
+      if (document.hidden) return
+      setUrlIndex(0)
+      setFailedKey(undefined)
+      setReloadKey((key) => key + 1)
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () =>
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+  }, [])
+
+  
+  useEffect(() => {
+    if (!allFailed) return
+    const timer = setTimeout(() => {
+      setUrlIndex(0)
+      setFailedKey(undefined)
+      setReloadKey((key) => key + 1)
+    }, 15000)
+    return () => clearTimeout(timer)
+  }, [allFailed])
   const showInIframe =
     !!videoUrl &&
     (isViewerPage(videoUrl) ||
@@ -126,9 +166,15 @@ export default function VideoStreamCard(props: {
           allow="autoplay; fullscreen"
           className="size-full border-0"
         />
+      ) : videoUrl && isHlsStream(videoUrl) ? (
+        <HlsVideo
+          key={`${videoUrl}#${reloadKey}`}
+          url={videoUrl}
+          onFatalError={nextStream}
+        />
       ) : videoUrl ? (
         <ReactPlayer
-          key={videoUrl}
+          key={`${videoUrl}#${reloadKey}`}
           playing={true}
           controls={false}
           url={videoUrl}
