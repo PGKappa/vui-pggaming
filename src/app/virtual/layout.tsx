@@ -35,6 +35,25 @@ function AppContent({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (window.matchMedia('(min-width: 1280px)').matches) preloadBettingSlip()
   }, [])
+
+  // desktop: la pagina è disegnata a 1920 e sotto viene rimpicciolita in
+  // blocco (zoom), così tutte le misure restano in proporzione. Minimo 0.8
+  // per la leggibilità; mobile e tablet (< 1280) restano a 1.
+  useEffect(() => {
+    const root = document.documentElement
+    const applyZoom = () => {
+      const width = window.innerWidth
+      const zoom =
+        width < 1280 ? 1 : Math.min(1, Math.max(0.8, width / 1920))
+      root.style.setProperty('zoom', zoom === 1 ? '' : String(zoom))
+    }
+    applyZoom()
+    window.addEventListener('resize', applyZoom)
+    return () => {
+      window.removeEventListener('resize', applyZoom)
+      root.style.removeProperty('zoom')
+    }
+  }, [])
   return (
     <body
       className={`${inter.variable} ${skin} flex h-screen flex-col antialiased`}

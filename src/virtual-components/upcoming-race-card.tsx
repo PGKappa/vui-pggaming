@@ -52,6 +52,8 @@ export default function UpcomingRaceCard({
   const [position2Selection, setPosition2Selection] = useState<number[]>([])
   const [position3Selection, setPosition3Selection] = useState<number[]>([])
   const [disorderSelection, setDisorderSelection] = useState<number[]>([])
+  // fisse (tasto F) dell'ordine libero: le combinazioni devono contenerne almeno una
+  const [fixedSelection, setFixedSelection] = useState<number[]>([])
   const [isLoading, setIsLoading] = useState(true)
 
   // Aggiungi i contexts
@@ -262,6 +264,7 @@ export default function UpcomingRaceCard({
         setMarketType('trifecta')
       }
       setDisorderSelection([])
+      setFixedSelection([])
     }
 
     setPosition1Selection((current) => {
@@ -272,6 +275,7 @@ export default function UpcomingRaceCard({
 
       if (newSelection.length > 0) {
         setDisorderSelection([])
+        setFixedSelection([])
       }
 
       return newSelection
@@ -286,6 +290,7 @@ export default function UpcomingRaceCard({
         setMarketType('trifecta')
       }
       setDisorderSelection([])
+      setFixedSelection([])
     }
 
     setPosition2Selection((current) => {
@@ -296,6 +301,7 @@ export default function UpcomingRaceCard({
 
       if (newSelection.length > 0) {
         setDisorderSelection([])
+        setFixedSelection([])
       }
 
       return newSelection
@@ -308,6 +314,7 @@ export default function UpcomingRaceCard({
         setMarketType('trifecta')
       }
       setDisorderSelection([])
+      setFixedSelection([])
     }
 
     setPosition3Selection((current) => {
@@ -318,6 +325,7 @@ export default function UpcomingRaceCard({
 
       if (newSelection.length > 0) {
         setDisorderSelection([])
+        setFixedSelection([])
       }
 
       return newSelection
@@ -336,19 +344,17 @@ export default function UpcomingRaceCard({
       setPosition3Selection([])
     }
 
+    // nessun limite di partenti: con più selezioni si giocano tutte le
+    // combinazioni del gruppo (sistema), filtrabili con le fisse (come il retail)
     setDisorderSelection((current) => {
-      if (!current.includes(competitorId)) {
-        const maxSelections = activeTab === 'couples' ? 2 : 3
-
-        if (current.length >= maxSelections) {
-          return current
-        }
-      }
-
       const isRemoving = current.includes(competitorId)
       const newSelection = isRemoving
         ? current.filter((id) => id !== competitorId)
         : [...current, competitorId]
+
+      if (isRemoving) {
+        setFixedSelection((fixed) => fixed.filter((id) => id !== competitorId))
+      }
 
       if (newSelection.length > 0) {
         setPosition1Selection([])
@@ -365,6 +371,31 @@ export default function UpcomingRaceCard({
     setPosition2Selection([])
     setPosition3Selection([])
     setDisorderSelection([])
+    setFixedSelection([])
+  }
+
+  // F: segna il partente come fisso (e lo aggiunge all'ordine libero)
+  const toggleFixedSelection = (competitorId: number) => {
+    if (!isAnyOrderMode) {
+      if (activeTab === 'couples') {
+        setMarketType('quinella')
+      } else if (activeTab === 'triplets') {
+        setMarketType('boxtrifecta')
+      }
+      setPosition1Selection([])
+      setPosition2Selection([])
+      setPosition3Selection([])
+    }
+
+    setFixedSelection((current) => {
+      if (current.includes(competitorId)) {
+        return current.filter((id) => id !== competitorId)
+      }
+      setDisorderSelection((disorder) =>
+        disorder.includes(competitorId) ? disorder : [...disorder, competitorId],
+      )
+      return [...current, competitorId]
+    })
   }
 
   // dopo una giocata i filtri 1°/2°/3°/In qualsiasi ordine si spengono
@@ -387,15 +418,16 @@ export default function UpcomingRaceCard({
     ? activeTab === 'main'
       ? `${baseColumns} 1fr 1px 1fr 1px 1fr`
       : activeTab === 'couples'
-        ? '52px 1px repeat(2, minmax(0, 1fr)) 1px minmax(0, 1.1fr)'
-        : '52px 1px repeat(3, minmax(0, 1fr)) 1px minmax(0, 1.1fr)'
+        ? '52px 1px repeat(2, minmax(0, 0.95fr)) 1px minmax(0, 1.2fr)'
+        : '52px 1px repeat(3, minmax(0, 0.9667fr)) 1px minmax(0, 1.2fr)'
     : activeTab === 'main'
       ? `${baseColumns} 1fr 1px 1fr 1px 1fr`
       : activeTab === 'couples'
-        ? `${baseColumns} 1fr 1fr 1px 1fr`
-        : // trifecta larga quanto exacta (2fr in 3 colonne): partenti,
-          // performance e storico restano larghi come in Couples
-          `${baseColumns} repeat(3, 0.6667fr) 1px 1fr`
+        ? `${baseColumns} 0.95fr 0.95fr 1px 1.1fr`
+        : // trifecta larga quanto exacta (1.9fr in 3 colonne): partenti,
+          // performance e storico restano larghi come in Couples; l'ordine
+          // libero prende 0.1fr in più per far stare il tasto F
+          `${baseColumns} repeat(3, 0.6333fr) 1px 1.1fr`
 
   const renderTableHeader = () => {
     return (
@@ -560,18 +592,19 @@ export default function UpcomingRaceCard({
     if (activeTab === 'couples') {
       return (
         <>
-          {/* tasti 1°/2° in un'unica cella con distanza fissa tra
-              loro, centrati nella colonna (come nel retail) */}
+          {/* tasti 1°/2° in un'unica cella: lo spazio tra i due tasti è
+              metà dei margini sinistro e destro (spaziatori 2 - 1 - 2) */}
           <div
-            className={`flex cursor-pointer items-center justify-center gap-2 px-1 py-1.5 sm:gap-2 xl:gap-24 ${isAnyOrderMode ? 'bg-muted' : ''}`}
+            className={`flex cursor-pointer items-center py-1.5 ${isAnyOrderMode ? 'bg-muted' : ''}`}
             style={{ gridColumn: 'span 2' }}
             onClick={handleMarketTypeToggle}
           >
+            <span className="flex-[2]" />
             <Toggle
               pressed={position1Selection.includes(racer.number)}
               onPressedChange={() => togglePosition1Selection(racer.number)}
               onClick={(e) => e.stopPropagation()}
-              className={`h-11 w-full max-w-[90px] text-sm font-semibold ${
+              className={`h-11 w-[40%] max-w-[90px] shrink-0 text-sm font-semibold ${
                 position1Selection.includes(racer.number)
                   ? 'bg-bet text-bet-foreground'
                   : ''
@@ -579,11 +612,12 @@ export default function UpcomingRaceCard({
             >
               <span className="text-[17px]">1°</span>
             </Toggle>
+            <span className="flex-1" />
             <Toggle
               pressed={position2Selection.includes(racer.number)}
               onPressedChange={() => togglePosition2Selection(racer.number)}
               onClick={(e) => e.stopPropagation()}
-              className={`h-11 w-full max-w-[90px] text-sm font-semibold ${
+              className={`h-11 w-[40%] max-w-[90px] shrink-0 text-sm font-semibold ${
                 position2Selection.includes(racer.number)
                   ? 'bg-bet text-bet-foreground'
                   : ''
@@ -591,6 +625,7 @@ export default function UpcomingRaceCard({
             >
               <span className="text-[17px]">2°</span>
             </Toggle>
+            <span className="flex-[2]" />
           </div>
 
           <div className="h-full bg-border" />
@@ -601,13 +636,25 @@ export default function UpcomingRaceCard({
               onClick={handleMarketTypeToggle}
             >
               <div
-                className={`flex flex-1 items-center justify-center p-1 ${!isAnyOrderMode ? 'bg-muted' : ''}`}
+                className={`flex flex-1 items-center justify-center gap-6 p-1 ${!isAnyOrderMode ? 'bg-muted' : ''}`}
               >
+                <Toggle
+                  pressed={fixedSelection.includes(racer.number)}
+                  onPressedChange={() => toggleFixedSelection(racer.number)}
+                  onClick={(e) => e.stopPropagation()}
+                  className={`h-11 w-[30%] min-w-0 max-w-[44px] shrink-0 px-0 text-sm font-semibold ${
+                    fixedSelection.includes(racer.number)
+                      ? 'bg-bet text-bet-foreground'
+                      : ''
+                  }`}
+                >
+                  <span className="text-[17px]">F</span>
+                </Toggle>
                 <Toggle
                   pressed={disorderSelection.includes(racer.number)}
                   onPressedChange={() => toggleDisorderSelection(racer.number)}
                   onClick={(e) => e.stopPropagation()}
-                  className={`h-11 w-full max-w-[90px] text-sm font-semibold ${
+                  className={`h-11 w-full min-w-0 max-w-[90px] text-sm font-semibold ${
                     disorderSelection.includes(racer.number)
                       ? 'bg-bet text-bet-foreground'
                       : ''
@@ -679,13 +726,25 @@ export default function UpcomingRaceCard({
               onClick={handleMarketTypeToggle}
             >
               <div
-                className={`flex flex-1 items-center justify-center p-1 ${!isAnyOrderMode ? 'bg-muted' : ''}`}
+                className={`flex flex-1 items-center justify-center gap-6 p-1 ${!isAnyOrderMode ? 'bg-muted' : ''}`}
               >
+                <Toggle
+                  pressed={fixedSelection.includes(racer.number)}
+                  onPressedChange={() => toggleFixedSelection(racer.number)}
+                  onClick={(e) => e.stopPropagation()}
+                  className={`h-11 w-[30%] min-w-0 max-w-[44px] shrink-0 px-0 text-sm font-semibold ${
+                    fixedSelection.includes(racer.number)
+                      ? 'bg-bet text-bet-foreground'
+                      : ''
+                  }`}
+                >
+                  <span className="text-[17px]">F</span>
+                </Toggle>
                 <Toggle
                   pressed={disorderSelection.includes(racer.number)}
                   onPressedChange={() => toggleDisorderSelection(racer.number)}
                   onClick={(e) => e.stopPropagation()}
-                  className={`h-11 w-full max-w-[90px] text-sm font-semibold ${
+                  className={`h-11 w-full min-w-0 max-w-[90px] text-sm font-semibold ${
                     disorderSelection.includes(racer.number)
                       ? 'bg-bet text-bet-foreground'
                       : ''
@@ -959,6 +1018,7 @@ export default function UpcomingRaceCard({
                 position2Selection={position2Selection}
                 position3Selection={position3Selection}
                 disorderSelection={disorderSelection}
+                fixedSelection={fixedSelection}
                 marketType={
                   activeTab === 'couples'
                     ? (marketType as 'exacta' | 'quinella')

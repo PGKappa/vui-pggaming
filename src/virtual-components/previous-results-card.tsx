@@ -15,8 +15,8 @@ const GRID = '56px 52px 1fr'
 // risultati visibili senza scroll a pannello chiuso
 const VISIBLE_RESULTS = 7
 
-// altezze minime di riga (px): numero 24 + nome 14 + spazi
-const ROW_WITH_NAME = 44
+// altezze minime di riga (px): numero 24 + nome 19 + spazi (gap 6px su desktop)
+const ROW_WITH_NAME = 52
 const ROW_WITH_BADGE = 28
 
 export default function PreviousResultsCard({
@@ -58,7 +58,7 @@ export default function PreviousResultsCard({
     <Card className="flex h-full flex-col overflow-hidden shadow-sm">
       <CardHeader className="h-12 shrink-0 justify-center space-y-0 p-0">
         <div className="relative flex h-full w-full items-center justify-center px-3">
-          <CardTitle className="text-center text-md font-normal uppercase tracking-wide">
+          <CardTitle className="text-center text-[15px] font-normal uppercase tracking-wide">
             {t('latest_results')}
           </CardTitle>
           {canExpand && (
@@ -80,7 +80,7 @@ export default function PreviousResultsCard({
       </CardHeader>
       <CardContent className="flex min-h-0 flex-1 flex-col p-0">
         <div
-          className="grid shrink-0 items-center border-b border-border bg-muted px-2 py-2 text-center text-[11px] font-bold uppercase text-muted-foreground"
+          className="grid shrink-0 items-center border-b border-border bg-muted px-2 py-2 text-center text-[13px] font-bold uppercase text-muted-foreground"
           style={{ gridTemplateColumns: GRID }}
         >
           <span>{t('time')}</span>
@@ -107,17 +107,17 @@ export default function PreviousResultsCard({
               }`}
               style={{ gridTemplateColumns: GRID, height: rowHeight }}
             >
-              <div className="text-center text-sm font-bold tabular-nums">
+              <div className="text-center text-[15px] font-bold tabular-nums">
                 {result.start_time}
               </div>
-              <div className="text-center text-sm tabular-nums text-muted-foreground">
+              <div className="text-center text-[15px] tabular-nums text-muted-foreground">
                 {result.ext_event_id}
               </div>
-              <div className="grid grid-cols-3 gap-1">
+              <div className="grid translate-y-[3px] grid-cols-3 gap-1">
                 {result.arrival.slice(0, 3).map((competitor, index) => (
                   <div
                     key={`${competitor.number}-${index}`}
-                    className="flex min-w-0 flex-col items-center gap-0.5"
+                    className="flex min-w-0 flex-col items-center gap-0.5 lg:gap-1.5"
                     title={competitor.name}
                   >
                     <div
@@ -131,7 +131,7 @@ export default function PreviousResultsCard({
                       {competitor.number}
                     </div>
                     {showNames && (
-                      <div className="w-full truncate text-center text-[11px] leading-tight">
+                      <div className="w-full truncate text-center text-[15px] leading-tight">
                         {competitor.name}
                       </div>
                     )}

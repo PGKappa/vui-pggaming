@@ -12,6 +12,7 @@ type BetCombinationsTableProps = {
   position2Selection: number[]
   position3Selection: number[]
   disorderSelection: number[]
+  fixedSelection?: number[]
   marketType?: 'exacta' | 'quinella' | 'trifecta' | 'boxtrifecta'
 }
 
@@ -21,6 +22,7 @@ export default function BetCombinationsTable({
   position2Selection,
   position3Selection,
   disorderSelection,
+  fixedSelection = [],
   marketType = 'exacta',
 }: BetCombinationsTableProps) {
   const { t } = useTranslation()
@@ -32,6 +34,11 @@ export default function BetCombinationsTable({
   const combinations: Bet[] = useMemo(() => {
     const allCombinations: Bet[] = []
     const raceData = race.data as UpcomingRace
+
+    // con fisse selezionate (tasto F) la combinazione deve contenerne almeno una
+    const includesFixedRacer = (racers: number[]): boolean =>
+      fixedSelection.length === 0 ||
+      fixedSelection.some((fixed) => racers.includes(fixed))
 
     if (marketType === 'exacta') {
       const pos1Options =
@@ -84,22 +91,16 @@ export default function BetCombinationsTable({
                       disorderSelection[0],
                     )
                     if (!hasSelectedRacer) return
-                  } else if (disorderSelection.length === 2) {
-                    // Due corridori selezionati
-                    const exactMatch =
-                      disorderSelection.length === combinationRacers.length &&
-                      disorderSelection.every((selectedRacer) =>
-                        combinationRacers.includes(selectedRacer),
-                      ) &&
-                      combinationRacers.every((racer) =>
-                        disorderSelection.includes(racer),
-                      )
-                    if (!exactMatch) return
                   } else {
-                    // Più di 2 corridori selezionati: non mostrare nulla (quinella ha solo 2 corridori)
-                    return
+                    // 2+ corridori: tutte le coppie del gruppo selezionato
+                    const inPool = combinationRacers.every((racer) =>
+                      disorderSelection.includes(racer),
+                    )
+                    if (!inPool) return
                   }
                 }
+
+                if (!includesFixedRacer([racer1, racer2])) return
 
                 const odds = raceData.odds.quinella[racer1]?.[racer2]
                 if (odds) {
@@ -208,22 +209,16 @@ export default function BetCombinationsTable({
                             sortedRacers.includes(selectedRacer),
                         )
                         if (!hasAllSelectedRacers) return
-                      } else if (disorderSelection.length === 3) {
-                        // Tre corridori
-                        const exactMatch =
-                          disorderSelection.length === sortedRacers.length &&
-                          disorderSelection.every((selectedRacer) =>
-                            sortedRacers.includes(selectedRacer),
-                          ) &&
-                          sortedRacers.every((racer) =>
-                            disorderSelection.includes(racer),
-                          )
-                        if (!exactMatch) return
                       } else {
-                        // Più di 3 corridori: non mostrare nulla
-                        return
+                        // 3+ corridori: tutte le triple del gruppo selezionato
+                        const inPool = sortedRacers.every((racer) =>
+                          disorderSelection.includes(racer),
+                        )
+                        if (!inPool) return
                       }
                     }
+
+                    if (!includesFixedRacer(sortedRacers)) return
 
                     const odds =
                       raceData.odds.boxedtrifecta[racer1]?.[racer2]?.[racer3]
@@ -267,6 +262,7 @@ export default function BetCombinationsTable({
     position2Selection,
     position3Selection,
     disorderSelection,
+    fixedSelection,
     race.data,
     race.discipline,
     race.id,
@@ -435,11 +431,12 @@ export default function BetCombinationsTable({
               // solo la combinazione (es. 1-2), senza il testo "ordine libero"
               label={bet.option.outcome?.split(' ')[0]}
               variant="racecombination"
-              className={`w-18 h-[52px] justify-center gap-1 leading-tight max-lg:h-14 max-lg:w-full max-lg:min-w-0 max-lg:whitespace-nowrap max-lg:px-1 max-lg:py-1.5 max-lg:tabular-nums ${
-                // quote "in ordine" (accoppiata/trio) più piccole
+              className={`w-18 h-[52px] justify-center max-lg:h-14 max-lg:w-full max-lg:min-w-0 max-lg:whitespace-nowrap max-lg:px-1 max-lg:py-1.5 max-lg:tabular-nums ${
+                // quote "in ordine" (accoppiata/trio) più piccole, con
+                // combinazione e quota più vicine
                 marketType === 'exacta' || marketType === 'trifecta'
-                  ? 'text-[14px]'
-                  : 'text-[16px]'
+                  ? 'gap-2 text-[14px] leading-none'
+                  : 'gap-1 text-[16px] leading-tight'
               }`}
             />
           ))}

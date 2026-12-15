@@ -55,7 +55,6 @@ type AdminTexts = {
   ticket: string
   code: string
   dateAndTime: string
-  terminal: string
   amount: string
   minWin: string
   maxWin: string
@@ -80,7 +79,6 @@ const TEXTS: Record<'it' | 'en' | 'es' | 'fr', AdminTexts> = {
     ticket: 'Ticket',
     code: 'Codice',
     dateAndTime: 'Data e Ora',
-    terminal: 'Terminale',
     amount: 'Importo',
     minWin: 'Vincita Minima',
     maxWin: 'Vincita Massima',
@@ -131,7 +129,6 @@ const TEXTS: Record<'it' | 'en' | 'es' | 'fr', AdminTexts> = {
     ticket: 'Ticket',
     code: 'Code',
     dateAndTime: 'Date and Time',
-    terminal: 'Terminal',
     amount: 'Amount',
     minWin: 'Min Win',
     maxWin: 'Max Win',
@@ -182,7 +179,6 @@ const TEXTS: Record<'it' | 'en' | 'es' | 'fr', AdminTexts> = {
     ticket: 'Ticket',
     code: 'Código',
     dateAndTime: 'Fecha y Hora',
-    terminal: 'Terminal',
     amount: 'Monto',
     minWin: 'Pago Mínimo',
     maxWin: 'Pago Máximo',
@@ -233,7 +229,6 @@ const TEXTS: Record<'it' | 'en' | 'es' | 'fr', AdminTexts> = {
     ticket: 'Ticket',
     code: 'code',
     dateAndTime: 'Date et heure',
-    terminal: 'Terminal',
     amount: 'Montant',
     minWin: 'Gain minimum',
     maxWin: 'Gain maximum',
@@ -289,7 +284,6 @@ export type TicketDetailsDialogProps = {
   onOpenChange: (open: boolean) => void
   ticketId: number | null
   ticketCandidates?: Array<string | number>
-  terminalId?: string
 }
 
 type StatusInfo = { color: string; label: string }
@@ -395,7 +389,6 @@ export default function TicketDetailsDialog({
   onOpenChange,
   ticketId,
   ticketCandidates,
-  terminalId,
 }: TicketDetailsDialogProps) {
   const { t, i18n } = useTranslation()
   const rootContext = useContext(RootContext)
@@ -714,7 +707,7 @@ export default function TicketDetailsDialog({
                     </div>
                   </div>
 
-                  {/* DATA / ORA + TERMINALE */}
+                  {/* DATA / ORA */}
                   <div
                     style={{
                       display: 'flex',
@@ -729,12 +722,6 @@ export default function TicketDetailsDialog({
                         {formatDateTime(ticketDate, lang).full}
                       </div>
                     </div>
-                    {terminalId && (
-                      <div style={{ textAlign: 'right' }}>
-                        <div style={rowLabel}>{texts.terminal}</div>
-                        <div style={rowValue}>{terminalId}</div>
-                      </div>
-                    )}
                   </div>
 
                   {/* IMPORTO / MIN / MAX (o VINCITA POTENZIALE) */}

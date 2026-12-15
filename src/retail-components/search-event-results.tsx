@@ -639,7 +639,8 @@ export default function SearchEventResults({
           isWeb &&
             'max-lg:grid max-lg:h-auto max-lg:grid-cols-6 max-lg:gap-2 max-lg:overflow-visible max-lg:py-2 max-lg:pl-2 max-lg:pr-2',
           isWeb &&
-            'gap-3 space-x-0 pl-6 pr-16 min-[1400px]:px-0 min-[1400px]:pl-6 min-[1400px]:pr-16 min-[1600px]:px-0 min-[1600px]:pl-6 min-[1600px]:pr-16 min-[1750px]:px-0 min-[1750px]:pl-6 min-[1750px]:pr-16 min-[1920px]:px-0 min-[1920px]:pl-6 min-[1920px]:pr-16',
+            // desktop: più margine ai lati (a destra resta spazio anche per la X)
+            'gap-3 space-x-0 pl-6 pr-16 lg:pl-28 lg:pr-36 min-[1400px]:px-0 min-[1400px]:pl-[220px] min-[1400px]:pr-[260px] min-[1600px]:px-0 min-[1600px]:pl-[220px] min-[1600px]:pr-[260px] min-[1750px]:px-0 min-[1750px]:pl-[220px] min-[1750px]:pr-[260px] min-[1920px]:px-0 min-[1920px]:pl-[220px] min-[1920px]:pr-[260px]',
         )}
       >
         {onBack && (
