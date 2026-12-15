@@ -2,27 +2,13 @@
 
 import dynamic from 'next/dynamic'
 import { Maximize, Minimize, Power, VideoOff } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import LoadingSpinner from './loading-spinner'
 import { Discipline } from '@/virtual-lib/types'
+import { getDisciplineStream } from '@/virtual-lib/channels'
+import { RootContext } from '@/virtual-contexts/root-context'
 
 const ReactPlayer = dynamic(() => import('react-player'), { ssr: false })
-
-// Dirette video per disciplina: flussi HLS net4media, tranne i cani a 8 che
-// usano la pagina del viewer (in iframe); il calcio è ancora quello di prova
-const getDisciplineVideoUrl = (discipline: Discipline): string | undefined => {
-  const videoUrls: Partial<Record<Discipline, string>> = {
-    [Discipline.DOGS]:
-      'https://global-premium-n4m2025.net4media.net:8082/PG/91fbbcb0-V73-430b-92bf-7cb58c714168/playlist.m3u8',
-    [Discipline.DOGS8]:
-      'https://global-premium-n4m2025.net4media.net:8082/PG/f5c0a5fb-v71-spagnolo-dogs8-ad9ce2662d0a/playlist.m3u8',
-    [Discipline.HORSES]:
-      'https://global-premium-n4m2025.net4media.net:8082/PG/d85c8856-V72-4090-991a-c28645b94aec/playlist.m3u8',
-    [Discipline.FOOTBALL]:
-      'https://st12.net4media.net:8082/nuvometa/c510a754-V140-Trident-Football-492d2a7a15b5/playlist.m3u8',
-  }
-  return videoUrls[discipline]
-}
 
 // una pagina HTML (viewer) va in iframe, un flusso video nel player
 const isViewerPage = (url: string) => /\.html?(\?|#|$)/i.test(url)
@@ -31,10 +17,37 @@ export default function VideoStreamCard(props: {
   streamUrl?: string | undefined
   discipline?: Discipline
 }) {
-  // Usa streamUrl se fornito, altrimenti determina in base alla disciplina
-  const videoUrl =
-    props.streamUrl ||
-    (props.discipline ? getDisciplineVideoUrl(props.discipline) : undefined)
+  // Usa streamUrl se fornito, altrimenti la diretta del canale della
+  
+  const { cashierData } = useContext(RootContext)
+  const disciplineStream = props.discipline
+    ? getDisciplineStream(cashierData, props.discipline)
+    : undefined
+  const urls = props.streamUrl ? [props.streamUrl] : disciplineStream?.urls
+
+ 
+  const urlsKey = urls?.join(';') ?? ''
+  const [urlIndex, setUrlIndex] = useState(0)
+  const [failedKey, setFailedKey] = useState<string | undefined>(undefined)
+  useEffect(() => {
+    setUrlIndex(0)
+    setFailedKey(undefined)
+  }, [urlsKey])
+  const allFailed = failedKey === urlsKey && urlsKey !== ''
+  const videoUrl = allFailed ? undefined : urls?.[urlIndex]
+
+  const handlePlayerError = (_error: unknown, data?: { fatal?: boolean }) => {
+    if (data && data.fatal === false) return
+    if (urls && urlIndex + 1 < urls.length) {
+      setUrlIndex(urlIndex + 1)
+    } else {
+      setFailedKey(urlsKey)
+    }
+  }
+  const showInIframe =
+    !!videoUrl &&
+    (isViewerPage(videoUrl) ||
+      (!props.streamUrl && !!disciplineStream?.embedded))
 
   // spento, il player viene smontato: niente flusso scaricato
   const [videoOn, setVideoOn] = useState(true)
@@ -106,7 +119,7 @@ export default function VideoStreamCard(props: {
         <div className="flex h-full items-center justify-center">
           <Power className="size-16 text-white/20" />
         </div>
-      ) : videoUrl && isViewerPage(videoUrl) ? (
+      ) : showInIframe ? (
         <iframe
           src={videoUrl}
           title="Video"
@@ -115,15 +128,18 @@ export default function VideoStreamCard(props: {
         />
       ) : videoUrl ? (
         <ReactPlayer
+          key={videoUrl}
           playing={true}
           controls={false}
           url={videoUrl}
           width="100%"
           height="100%"
           muted={true}
+          onError={handlePlayerError}
         />
-      ) : props.discipline ? (
-        // disciplina senza diretta configurata: niente caricamento infinito
+      ) : props.discipline || allFailed ? (
+        // disciplina senza diretta configurata o flussi tutti non
+        // disponibili: niente caricamento infinito
         <div className="flex h-full items-center justify-center">
           <VideoOff className="size-16 text-white/20" />
         </div>

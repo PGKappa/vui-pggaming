@@ -25,6 +25,7 @@ import {
   withDerivedDoppiaChance,
   SOCCER_ROUNDS_TO_SHOW,
 } from '@/virtual-lib/utils'
+import { findRacingChannel } from '@/virtual-lib/channels'
 import {
   createContext,
   useCallback,
@@ -48,42 +49,6 @@ const debugLog = (section: string, message: string, data?: any) => {
 // Aggiornamento delle corse: abbastanza frequente da risincronizzare il conto
 // alla rovescia con `since` e far comparire subito le nuove corse
 const RACING_REFRESH_MS = 45 * 1000
-
-// Canale di una disciplina riconosciuto da game_id o dal nome, con le stesse
-// identiche regole della cassa (retail-contexts/events-context.tsx).
-// NB: per i cani a 6 niente lookahead (?!8): "dogs8" passerebbe comunque.
-function findRacingChannel(
-  channels: any[],
-  discipline: 'DOGS' | 'DOGS8' | 'HORSES',
-) {
-  const isString = (value: unknown): value is string =>
-    typeof value === 'string'
-  switch (discipline) {
-    case 'DOGS':
-      return channels.find(
-        (c) =>
-          (isString(c?.game_id) &&
-            /dog/i.test(c.game_id) &&
-            !/8/.test(c.game_id)) ||
-          (isString(c?.name) &&
-            /dog|grey/i.test(c.name) &&
-            !/8/.test(c.name) &&
-            !/8/.test(c.game_id || '')),
-      )
-    case 'DOGS8':
-      return channels.find(
-        (c) =>
-          (isString(c?.game_id) && /dogs?8/i.test(c.game_id)) ||
-          (isString(c?.name) && /dog.*8|grey.*8/i.test(c.name)),
-      )
-    case 'HORSES':
-      return channels.find(
-        (c) =>
-          (isString(c?.game_id) && /horse/i.test(c.game_id)) ||
-          (isString(c?.name) && /horse|cavall/i.test(c.name)),
-      )
-  }
-}
 
 // Orario di partenza: prima `since` (secondi mancanti, calcolati dal server:
 // non dipende dall'orologio del dispositivo), poi start_time "HH:mm" sulla
