@@ -455,6 +455,31 @@
   transform: rotateX(15deg);
   transform-origin: 50% 52%;
 }
+/* ID dell'evento estratto: etichetta sopra la ruota, solo nel popup */
+.pgr .evento-estrazione {
+  display: none;
+}
+.pgr .scena.estrazione .evento-estrazione {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 14px);
+  display: block;
+  padding: 6px 16px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  border-radius: 999px;
+  background: rgba(8, 10, 14, 0.92);
+  border: 2px solid #fff;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.pgr .scena.estrazione .evento-estrazione b {
+  margin-left: 6px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
 .pgr.in-estrazione::after {
   content: '';
   position: fixed;

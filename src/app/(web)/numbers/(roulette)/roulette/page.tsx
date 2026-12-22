@@ -443,6 +443,12 @@ function RoulettePage() {
               <div className={cn('scena', drawing && 'estrazione')}>
                 <div className="ruota" aria-hidden="true">
                   <RouletteWheel variant={variant} ball={ball} />
+                  {/* ID dell'evento estratto, sopra la ruota nel popup */}
+                  {drawing && latest && (
+                    <span className="evento-estrazione">
+                      ID<b>{latest.int_event_id}</b>
+                    </span>
+                  )}
                   {showCenter && latest?.result && (
                     <span
                       className={cn(

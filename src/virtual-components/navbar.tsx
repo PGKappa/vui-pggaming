@@ -179,8 +179,8 @@ function NavbarContent() {
 
       {showRoulette && (
         <Link
-          href={`/virtual/roulette${queryString}`}
-          className={tabClass('/virtual/roulette')}
+          href={`/numbers/roulette${queryString}`}
+          className={tabClass('/numbers/roulette')}
           prefetch={false}
         >
           <Image

@@ -402,6 +402,7 @@ export default function TicketListPageContent({
         if (discipline === 'dogs') return t('dog_racing')
         if (discipline === 'horses') return t('horse_racing')
         if (discipline === 'soccer') return t('football')
+        if (discipline === 'roulette') return t('roulette')
         return discipline
       })
       .join(' / ')
@@ -576,6 +577,7 @@ export default function TicketListPageContent({
                   <SelectItem value="real">
                     {t('dog_racing')} / {t('horse_racing')}
                   </SelectItem>
+                  <SelectItem value="roulette">{t('roulette')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -650,6 +652,7 @@ export default function TicketListPageContent({
                     <SelectItem value="real">
                       {t('dog_racing')} / {t('horse_racing')}
                     </SelectItem>
+                    <SelectItem value="roulette">{t('roulette')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

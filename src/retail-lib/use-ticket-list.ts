@@ -60,10 +60,13 @@ function classifyDisciplines(gameIds: string[]): string {
   const hasSoccer = gameIds.some(
     (g) => g.startsWith('soccer') || g.startsWith('calcio'),
   )
+  // roulette37 (europea) e roulette38 (americana)
+  const hasRoulette = gameIds.some((g) => g.startsWith('roulette'))
   const parts: string[] = []
   if (hasDogs) parts.push('dogs')
   if (hasHorses) parts.push('horses')
   if (hasSoccer) parts.push('soccer')
+  if (hasRoulette) parts.push('roulette')
   return parts.length > 0 ? parts.join(',') : 'other'
 }
 
