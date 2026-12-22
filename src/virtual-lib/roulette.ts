@@ -325,8 +325,15 @@ export function computeStats(
 /** Secondi di cilindro dopo la chiusura del giro (Round.php). */
 export const WHEEL_SECONDS = 16
 
-/** Ogni quanto rileggere /api/event/list mentre la pagina è aperta. */
-const REFRESH_MS = 5000
+/**
+ * Letture di /api/event/list: una subito dopo la partenza del prossimo giro
+ * (il suo risultato e il giro nuovo in coda), non a intervallo fisso. Fra
+ * una partenza e l'altra (2 minuti) non cambia nulla.
+ */
+const AFTER_START_MS = 2000
+const MIN_REFRESH_MS = 3000
+/** lettura di sicurezza (es. orologio del dispositivo spostato) */
+const MAX_REFRESH_MS = 60000
 
 export type RouletteEvents = Pick<
   RouletteChannel,
@@ -353,8 +360,22 @@ export function useRouletteEvents(
     if (!channelId) return
     let stopped = false
     let timer: ReturnType<typeof setTimeout> | undefined
+    // giro di cui si aspetta il risultato (`pal-evento`)
+    let awaiting: string | undefined
+
+    const schedule = (delay: number) => {
+      if (timer) clearTimeout(timer)
+      timer = setTimeout(load, delay)
+    }
 
     const load = async () => {
+      // senza una risposta valida si riprova fra 15 secondi
+      let delay = MAX_REFRESH_MS / 4
+      // scheda nascosta: nessuna lettura, si riprende al ritorno
+      if (document.hidden) {
+        timer = undefined
+        return
+      }
       const initCode = localStorage.getItem('initCode')
       try {
         if (initCode) {
@@ -372,6 +393,46 @@ export function useRouletteEvents(
             const found = (
               Array.isArray(data?.channels) ? data.channels : []
             ).find((c: any) => Number(c?.id) === channelId)
+            if (found) {
+              type Ev = {
+                int_pal_id: number
+                int_event_id: number
+                since: number
+                result?: unknown
+                is_void?: boolean
+              }
+              const uid = (e: Ev) => `${e.int_pal_id}-${e.int_event_id}`
+              const settled = ((found.prev_events ?? []) as Ev[]).some(
+                (e) => uid(e) === awaiting && (e.result || e.is_void),
+              )
+              // prossima partenza fra `since` secondi
+              const next = ((found.next_events ?? []) as Ev[])
+                .filter((e) => Number(e.since) > 0)
+                .sort((a, b) => Number(a.since) - Number(b.since))[0]
+              if (awaiting && !settled && !next?.since) {
+                // nessun giro in coda: si continua a leggere a intervalli
+                delay = MIN_REFRESH_MS
+              } else if (
+                awaiting &&
+                !settled &&
+                next &&
+                uid(next) !== awaiting
+              ) {
+                // il giro atteso è partito ma il risultato non c'è ancora
+                delay = MIN_REFRESH_MS
+              } else if (next) {
+                awaiting = uid(next)
+                delay = Math.min(
+                  Math.max(
+                    Number(next.since) * 1000 + AFTER_START_MS,
+                    MIN_REFRESH_MS,
+                  ),
+                  MAX_REFRESH_MS,
+                )
+              } else {
+                delay = MAX_REFRESH_MS
+              }
+            }
             if (found && !stopped) {
               setState({
                 channelId,
@@ -385,12 +446,20 @@ export function useRouletteEvents(
       } catch {
         // rete assente: si riprova alla lettura successiva
       }
-      if (!stopped) timer = setTimeout(load, REFRESH_MS)
+      if (!stopped) schedule(delay)
     }
+
+    // ritorno sulla scheda: lettura immediata
+    const onVisibility = () => {
+      if (!document.hidden && !stopped) schedule(0)
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+
     load()
     return () => {
       stopped = true
       if (timer) clearTimeout(timer)
+      document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [channelId])
 
