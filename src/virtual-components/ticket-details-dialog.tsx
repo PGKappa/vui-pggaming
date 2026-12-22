@@ -18,6 +18,10 @@ import {
   saveTicketSummary,
   ticketDetailCache,
 } from '@/virtual-lib/ticket-history'
+import {
+  rouletteMarketName,
+  rouletteSelectionName,
+} from '@/virtual-lib/roulette-slip'
 import { computeTicketSystem } from '@/virtual-lib/ticket-system'
 import useMediaQuery from '@/virtual-lib/use-media-query'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
@@ -519,12 +523,22 @@ export default function TicketDetailsDialog({
 
   const systemGroups = isSystemTicket ? ticketSystem.groups : []
 
-  const eventName = (sel: TicketDetailSelection) =>
-    sel.channelId === 3
-      ? texts.horseRacing
-      : texts.dogRacing.replace('{racers}', racersOf(sel))
+  const isRouletteSel = (sel: TicketDetailSelection) =>
+    /^roulette/i.test(sel.gameId ?? '')
 
-  const marketName = (sel: TicketDetailSelection, description: string) => {
+  const eventName = (sel: TicketDetailSelection) =>
+    isRouletteSel(sel)
+      ? `${t('roulette')} ${t(/38$/.test(sel.gameId) ? 'roulette_american' : 'roulette_european')}`
+      : sel.channelId === 3
+        ? texts.horseRacing
+        : texts.dogRacing.replace('{racers}', racersOf(sel))
+
+  const marketName = (
+    sel: TicketDetailSelection,
+    description: string,
+    selection = '',
+  ) => {
+    if (isRouletteSel(sel)) return rouletteMarketName(description, selection)
     const key = MARKET_ALIASES[description.toLowerCase()]
     if (key === 'underover')
       return texts.markets[racersOf(sel) === '8' ? 'underover8' : 'underover6']
@@ -540,6 +554,7 @@ export default function TicketDetailsDialog({
     market: string,
     selection: string,
   ) => {
+    if (isRouletteSel(sel)) return rouletteSelectionName(market, selection)
     const key = MARKET_ALIASES[market.toLowerCase()]
     if (key === 'evenodd' || key === 'underover')
       return texts.selections[selection.toLowerCase()] ?? selection
@@ -855,16 +870,20 @@ export default function TicketDetailsDialog({
                                 [F]
                               </span>
                             )}
-                            <br />
-                            <span
-                              style={{
-                                fontWeight: 400,
-                                color: COLORS.textFaint,
-                                fontSize: sp(14, 12),
-                              }}
-                            >
-                              {texts.track(racersOf(sel))}
-                            </span>
+                            {!isRouletteSel(sel) && (
+                              <>
+                                <br />
+                                <span
+                                  style={{
+                                    fontWeight: 400,
+                                    color: COLORS.textFaint,
+                                    fontSize: sp(14, 12),
+                                  }}
+                                >
+                                  {texts.track(racersOf(sel))}
+                                </span>
+                              </>
+                            )}
                           </div>
                           <div
                             style={{
@@ -915,7 +934,11 @@ export default function TicketDetailsDialog({
                                 color: '#dbe7ef',
                               }}
                             >
-                              {marketName(sel, row.market)}
+                              {marketName(
+                                sel,
+                                row.market,
+                                row.selection.description,
+                              )}
                             </span>
                             <span
                               style={{
@@ -945,6 +968,8 @@ export default function TicketDetailsDialog({
                                 right: 2,
                               }}
                             >
+                              {row.selection.stake !== undefined &&
+                                `${fmt(row.selection.stake)} · `}
                               {texts.oddsPrefix}{' '}
                               {(parseFloat(row.selection.odds) || 0).toFixed(2)}
                             </span>

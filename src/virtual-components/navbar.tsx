@@ -1,4 +1,5 @@
 import { RootContext } from '@/virtual-contexts/root-context'
+import { findRacingChannel, findRouletteChannels } from '@/virtual-lib/channels'
 import { Discipline } from '@/virtual-lib/types'
 import { cn } from '@/virtual-lib/utils'
 import { t } from 'i18next'
@@ -62,6 +63,28 @@ function NavbarContent() {
   if (betTemplate) queryParams.set('bet', betTemplate)
   const queryString = queryParams.toString() ? `?${queryParams.toString()}` : ''
 
+  // Schede visibili solo per i canali abilitati restituiti da cashier_init,
+  // con la stessa logica della navbar retail (getNavbarConfig)
+  const { cashierData } = useContext(RootContext)
+  const channels: any[] = Array.isArray(cashierData?.channels)
+    ? cashierData.channels
+    : []
+  const hasDogs6 = !!findRacingChannel(channels, 'DOGS')
+  const hasDogs8 = !!findRacingChannel(channels, 'DOGS8')
+  const hasHorses = !!findRacingChannel(channels, 'HORSES')
+  // nessun canale riconosciuto (dati non ancora caricati): tutte visibili
+  const showAllRacing = !hasDogs6 && !hasDogs8 && !hasHorses
+  const showDogs6 = showAllRacing || hasDogs6
+  const showDogs8 = showAllRacing || hasDogs8
+  const showHorses = showAllRacing || hasHorses
+  // roulette: solo se cashier_init restituisce almeno un suo canale
+  const showRoulette = findRouletteChannels(channels).length > 0
+  // calcio: visibile salvo disattivazione esplicita dal backend
+  const showFootball =
+    cashierData?.football !== false &&
+    cashierData?.configs?.football !== false &&
+    cashierData?.intl?.football !== false
+
   // confronto esatto sul percorso: '/virtual/dogs' non deve risultare attivo
   // su '/virtual/dogs8'
   const isActive = (path: string) => {
@@ -80,92 +103,117 @@ function NavbarContent() {
 
   return (
     <nav className="flex w-full flex-row gap-1 bg-navbarBg p-2 md:gap-2">
-      <Link
-        href={`/virtual/dogs${queryString}`}
-        className={tabClass('/virtual/dogs')}
-        prefetch={false}
-      >
-        <span className="flex items-center gap-1 md:contents">
-          <Image
-            src="/virtual-icons/dog.png"
-            alt="Dogs"
-            width={60}
-            height={33}
-            className="size-6 object-contain md:size-7"
-            priority
-          />
-          <span className="text-sm font-bold md:hidden">6</span>
-        </span>
-        <span className="hidden md:inline">{t('dog6_racing')}</span>
-        {/* il timer serve solo sulle discipline non selezionate */}
-        {!isActive('/virtual/dogs') && (
-          <NextEventTimer discipline={Discipline.DOGS} />
-        )}
-      </Link>
+      {showDogs6 && (
+        <Link
+          href={`/virtual/dogs${queryString}`}
+          className={tabClass('/virtual/dogs')}
+          prefetch={false}
+        >
+          <span className="flex items-center gap-1 md:contents">
+            <Image
+              src="/virtual-icons/dog.png"
+              alt="Dogs"
+              width={60}
+              height={33}
+              className="size-6 object-contain md:size-7"
+              priority
+            />
+            <span className="text-sm font-bold md:hidden">6</span>
+          </span>
+          <span className="hidden md:inline">{t('dog6_racing')}</span>
+          {/* il timer serve solo sulle discipline non selezionate */}
+          {!isActive('/virtual/dogs') && (
+            <NextEventTimer discipline={Discipline.DOGS} />
+          )}
+        </Link>
+      )}
 
-      <Link
-        href={`/virtual/dogs8${queryString}`}
-        className={tabClass('/virtual/dogs8')}
-        prefetch={false}
-      >
-        <span className="flex items-center gap-1 md:contents">
+      {showDogs8 && (
+        <Link
+          href={`/virtual/dogs8${queryString}`}
+          className={tabClass('/virtual/dogs8')}
+          prefetch={false}
+        >
+          <span className="flex items-center gap-1 md:contents">
+            <Image
+              src="/virtual-icons/dog.png"
+              alt="Dogs 8"
+              width={60}
+              height={33}
+              className="size-6 object-contain md:size-7"
+            />
+            <span className="text-sm font-bold md:hidden">8</span>
+          </span>
+          <span className="hidden md:inline">{t('dog8_racing')}</span>
+          {/* il timer serve solo sulle discipline non selezionate */}
+          {!isActive('/virtual/dogs8') && (
+            <NextEventTimer discipline={Discipline.DOGS8} />
+          )}
+        </Link>
+      )}
+
+      {showHorses && (
+        <Link
+          href={`/virtual/horses${queryString}`}
+          className={tabClass('/virtual/horses')}
+          prefetch={false}
+        >
+          <span className="flex items-center gap-1 md:contents">
+            <Image
+              src="/virtual-icons/horse.png"
+              alt="Horses"
+              width={60}
+              height={36}
+              className="size-6 object-contain md:size-7"
+              priority
+            />
+            <span className="text-sm font-bold md:hidden">6</span>
+          </span>
+          <span className="hidden md:inline">{t('horse6_racing')}</span>
+          {/* il timer serve solo sulle discipline non selezionate */}
+          {!isActive('/virtual/horses') && (
+            <NextEventTimer discipline={Discipline.HORSES} />
+          )}
+        </Link>
+      )}
+
+      {showRoulette && (
+        <Link
+          href={`/virtual/roulette${queryString}`}
+          className={tabClass('/virtual/roulette')}
+          prefetch={false}
+        >
           <Image
-            src="/virtual-icons/dog.png"
-            alt="Dogs 8"
-            width={60}
-            height={33}
+            src="/virtual-icons/roulette.svg"
+            alt="Roulette"
+            width={42}
+            height={42}
             className="size-6 object-contain md:size-7"
           />
-          <span className="text-sm font-bold md:hidden">8</span>
-        </span>
-        <span className="hidden md:inline">{t('dog8_racing')}</span>
-        {/* il timer serve solo sulle discipline non selezionate */}
-        {!isActive('/virtual/dogs8') && (
-          <NextEventTimer discipline={Discipline.DOGS8} />
-        )}
-      </Link>
+          <span className="hidden md:inline">{t('roulette')}</span>
+        </Link>
+      )}
 
-      <Link
-        href={`/virtual/horses${queryString}`}
-        className={tabClass('/virtual/horses')}
-        prefetch={false}
-      >
-        <span className="flex items-center gap-1 md:contents">
+      {showFootball && (
+        <Link
+          href={`/virtual/calcio${queryString}`}
+          className={tabClass('/virtual/calcio')}
+          prefetch={false}
+        >
           <Image
-            src="/virtual-icons/horse.png"
-            alt="Horses"
-            width={60}
-            height={36}
-            className="size-6 object-contain md:size-7"
-            priority
+            src="/virtual-icons/soccer.png"
+            alt="Calcio"
+            width={42}
+            height={42}
+            className="size-6 object-contain brightness-0 invert md:size-7"
           />
-          <span className="text-sm font-bold md:hidden">6</span>
-        </span>
-        <span className="hidden md:inline">{t('horse6_racing')}</span>
-        {/* il timer serve solo sulle discipline non selezionate */}
-        {!isActive('/virtual/horses') && (
-          <NextEventTimer discipline={Discipline.HORSES} />
-        )}
-      </Link>
-
-      <Link
-        href={`/virtual/calcio${queryString}`}
-        className={tabClass('/virtual/calcio')}
-        prefetch={false}
-      >
-        <Image
-          src="/virtual-icons/soccer.png"
-          alt="Calcio"
-          width={42}
-          height={42}
-          className="size-6 object-contain brightness-0 invert md:size-7"
-        />
-        <span className="hidden md:inline">{t('football')}</span>
-        {/* il timer serve solo sulle discipline non selezionate */}
-        {!isActive('/virtual/calcio') && (
-          <NextEventTimer discipline={Discipline.FOOTBALL} />
-        )}
-      </Link>
+          <span className="hidden md:inline">{t('football')}</span>
+          {/* il timer serve solo sulle discipline non selezionate */}
+          {!isActive('/virtual/calcio') && (
+            <NextEventTimer discipline={Discipline.FOOTBALL} />
+          )}
+        </Link>
+      )}
     </nav>
   )
 }

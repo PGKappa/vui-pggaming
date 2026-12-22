@@ -5,6 +5,7 @@ import {
   generateSystemGroups,
   winHalfUp,
 } from './system-bets'
+import { isRouletteEntry, rouletteSlipPotentialWin } from './roulette-slip'
 import { BetEntry, Discipline } from './types'
 
 const DISCIPLINE_BY_GAME: Record<string, Discipline> = {
@@ -12,6 +13,8 @@ const DISCIPLINE_BY_GAME: Record<string, Discipline> = {
   dogs8: Discipline.DOGS8,
   horses6: Discipline.HORSES,
   soccer: Discipline.FOOTBALL,
+  roulette37: Discipline.ROULETTE,
+  roulette38: Discipline.ROULETTE_US,
 }
 
 const disciplineOf = (gameId: string, channelId: number) =>
@@ -34,10 +37,12 @@ export function ticketToBetEntries(info: TicketDetailInfo): BetEntry[] {
     const fixed = String(sel.isBanker).toLowerCase() === 'true'
     for (const market of sel.markets) {
       for (const outcome of market.selections) {
+        const stake = parseFloat(String(outcome.stake ?? ''))
         entries.push({
           id: entries.length + 1,
           market: market.description,
           fixed,
+          ...(Number.isFinite(stake) ? { stake } : {}),
           bet: {
             discipline,
             event: {
@@ -81,6 +86,19 @@ export function computeTicketSystem(
 ): { groups: TicketSystemGroup[]; minWin: number; maxWin: number } {
   const entries = ticketToBetEntries(info)
   if (entries.length === 0) return { groups: [], minWin: 0, maxWin: 0 }
+
+  // roulette: ogni casella ha il suo importo e su un giro esce un solo
+  // numero, quindi la vincita massima è quella del numero migliore (come la
+  // schedina e Payout.php), non il prodotto delle quote di una multipla
+  if (entries.every(isRouletteEntry)) {
+    const amount = parseFloat(String(info.amount)) || 0
+    // ticket senza importi per casella: l'importo diviso in parti uguali
+    const withStakes = entries.every((entry) => entry.stake !== undefined)
+      ? entries
+      : entries.map((entry) => ({ ...entry, stake: amount / entries.length }))
+    const win = rouletteSlipPotentialWin(withStakes)
+    return { groups: [], minWin: win, maxWin: win }
+  }
 
   if (!isSystem) {
     // singola/multipla: una colonna con tutte le quote

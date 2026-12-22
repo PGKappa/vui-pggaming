@@ -21,6 +21,12 @@ import {
   storeTicketId,
 } from '@/virtual-lib/ticket-history'
 import { useBetTemplate } from '@/virtual-lib/use-bet-template'
+import { findRouletteChannels } from '@/virtual-lib/channels'
+import {
+  isRouletteEntry,
+  rouletteGameId,
+  rouletteSlipPotentialWin,
+} from '@/virtual-lib/roulette-slip'
 import { createPGVirtualAPICall } from '@/virtual-lib/utils'
 import {
   ChevronDown,
@@ -33,7 +39,7 @@ import {
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import EventBets from './event-bets'
 import Image from 'next/image'
 import { ScrollArea } from './ui/scroll-area'
@@ -147,6 +153,7 @@ function AmountInput(props: {
 
 export default function BettingSlip() {
   const router = useRouter()
+  const pathname = usePathname()
   const {
     betEntries,
     betsByEvent,
@@ -208,6 +215,23 @@ export default function BettingSlip() {
       : 0
 
   const [global, setGlobal] = useState(0)
+
+  // roulette: schedina singola con un importo per selezione (le fiches)
+  // schedina in modalità roulette: decidono le giocate presenti; vuota,
+  // decide la pagina (sulla roulette niente quota totale, tasti importo e
+  // sistema: l'importo è quello delle fiches posate sul tavolo)
+  const isRoulette =
+    betEntries.length > 0
+      ? betEntries.some(isRouletteEntry)
+      : pathname?.includes('/roulette') === true
+  const rouletteTotal = isRoulette
+    ? Math.round(
+        betEntries.reduce((sum, entry) => sum + (entry.stake ?? 0), 0) * 100,
+      ) / 100
+    : 0
+  const roulettePotential = isRoulette
+    ? rouletteSlipPotentialWin(betEntries)
+    : 0
   // vincita arrotondata al centesimo una sola volta, sul prodotto completo,
   // con criterio HALF_UP calcolato su interi (vedi winHalfUp)
   const potentialWinning = winHalfUp(
@@ -374,6 +398,7 @@ export default function BettingSlip() {
 
   // Funzione per calcolare il type basato sulle discipline nel ticket
   const getTicketType = (entries: BetEntry[]): string => {
+    if (entries.some(isRouletteEntry)) return 'roulette'
     const disciplines = new Set(entries.map((entry) => entry.bet.discipline))
 
     if (disciplines.has(Discipline.FOOTBALL)) {
@@ -491,6 +516,32 @@ export default function BettingSlip() {
       return false
     }
 
+    // roulette: ogni casella ha il suo importo, niente limiti di sistema
+    if (isRoulette) {
+      if (!(rouletteTotal > 0)) {
+        toast.error(t('enter_valid_amount'))
+        return false
+      }
+      if (
+        betEntries.some(
+          (entry) =>
+            Math.round((entry.stake ?? 0) * 100) < Math.round(minStake * 100),
+        )
+      ) {
+        toast.error(t('min_stake_error', { min: minStake }))
+        return false
+      }
+      if (minBet > 0 && rouletteTotal < minBet) {
+        toast.error(t('min_bet_error', { min: minBet }))
+        return false
+      }
+      if (roulettePotential > maxWin) {
+        toast.error(t('max_win_error', { max: maxWin }))
+        return false
+      }
+      return true
+    }
+
     if (betEntries.length > maxSelections) {
       toast.error(t('max_selections_error', { max: maxSelections }))
       return false
@@ -579,6 +630,20 @@ export default function BettingSlip() {
           // Raggruppa per market all'interno dell'evento
           const marketGroups = entries.reduce(
             (acc, entry) => {
+              // roulette: mercato e selezione sono già quelli di
+              // game-roulette, con l'importo della singola selezione
+              if (isRouletteEntry(entry)) {
+                acc[entry.market] = [
+                  ...(acc[entry.market] ?? []),
+                  {
+                    description: entry.bet.option.outcome,
+                    odds: String(entry.bet.option.decPrice),
+                    status: 'open',
+                    stake: (entry.stake ?? 0).toFixed(2),
+                  },
+                ]
+                return acc
+              }
               const apiMarketName = getAPIMarketName(entry.market)
               if (!acc[apiMarketName]) {
                 acc[apiMarketName] = []
@@ -640,8 +705,19 @@ export default function BettingSlip() {
 
           // Determina gameId e channelId basato sulla disciplina
           const firstEntry = entries[0]
-          const gameId =
-            firstEntry.bet.discipline === Discipline.HORSES
+          const rouletteChannel = isRouletteEntry(firstEntry)
+            ? findRouletteChannels(
+                Array.isArray(rootContext?.cashierData?.channels)
+                  ? rootContext.cashierData.channels
+                  : [],
+              ).find(
+                (channel) =>
+                  channel.game_id === rouletteGameId(firstEntry.bet.discipline),
+              )
+            : undefined
+          const gameId = isRouletteEntry(firstEntry)
+            ? rouletteGameId(firstEntry.bet.discipline)
+            : firstEntry.bet.discipline === Discipline.HORSES
               ? 'horses6'
               : firstEntry.bet.discipline === Discipline.DOGS
                 ? 'dogs6'
@@ -651,6 +727,7 @@ export default function BettingSlip() {
           // channelId: quello del canale in /api/event/list per l'operatore
           // corrente (come la cassa); i valori fissi restano solo di riserva
           const channelId =
+            (rouletteChannel ? Number(rouletteChannel.id) : undefined) ??
             rootContext?.racingChannelIds?.[firstEntry.bet.discipline] ??
             (firstEntry.bet.discipline === Discipline.HORSES
               ? 3
@@ -699,7 +776,9 @@ export default function BettingSlip() {
           currency: rootContext?.getCurrencyCode?.() || 'USD',
           type: ticketType,
           mode: ticketMode,
-          ...(effectiveMode === 'SYSTEM'
+          ...(isRoulette
+            ? { system: { '1': rouletteTotal.toFixed(2) } }
+            : effectiveMode === 'SYSTEM'
             ? {
                 system: Object.fromEntries(
                   activeSystemGroups.map((group) => [
@@ -767,12 +846,16 @@ export default function BettingSlip() {
       // Successo
       toast.success(t('bet_submitted_successfully'))
 
-      const playedAmount =
-        effectiveMode === 'SYSTEM'
+      const playedAmount = isRoulette
+        ? rouletteTotal
+        : effectiveMode === 'SYSTEM'
           ? systemTotalPlayed
           : Math.round(global * 100) / 100
-      const potentialWin =
-        effectiveMode === 'SYSTEM' ? systemMaxWin : potentialWinning
+      const potentialWin = isRoulette
+        ? roulettePotential
+        : effectiveMode === 'SYSTEM'
+          ? systemMaxWin
+          : potentialWinning
 
       // Salva il codice ticket per "Le mie scommesse"
       const ticketId = extractTicketId(result)
@@ -1062,9 +1145,12 @@ export default function BettingSlip() {
   }
 
   // Controlla se siamo in modalità SYSTEM obbligatoria (almeno un evento con 2+ bet)
+  // (la roulette è sempre singola: più caselle sullo stesso giro non fanno
+  // un sistema)
   const isSystemMandatory = useMemo(() => {
+    if (isRoulette) return false
     return Object.values(betsByEvent).some((group) => group.length > 1)
-  }, [betsByEvent])
+  }, [betsByEvent, isRoulette])
 
   // Layout ricalcato sulla betslip retail (altezze, spazi e larghezze fisse),
   // con la palette web e le funzioni web.
@@ -1133,6 +1219,16 @@ export default function BettingSlip() {
           </div>
         </div>
 
+        {isRoulette ? (
+          // roulette: sempre singola, nessuna scelta multipla/sistema
+          <div className="col-span-2 flex h-[41px] w-full flex-row bg-card-header">
+            <div className="relative flex w-full flex-col items-center justify-center border-b-4 border-tertiary">
+              <span className="pt-1 text-[14px] font-semibold text-card-header-foreground">
+                {t('roulette').toUpperCase()} · {t('single').toUpperCase()}
+              </span>
+            </div>
+          </div>
+        ) : (
         <div className="col-span-2 flex h-[41px] w-full flex-row bg-card-header">
           <div
             className={`relative flex w-full flex-col items-center justify-center border-b-4 ${
@@ -1184,15 +1280,22 @@ export default function BettingSlip() {
             </span>
           </div>
         </div>
+        )}
       </div>
 
       {/* SELEZIONI */}
       <CardContent className="min-h-[72px] w-full overflow-hidden bg-white p-2 text-betSlip-foreground">
         {betEntries.length === 0 ? (
           <div className="relative flex h-full min-h-0 items-start justify-center pt-2">
-            <span className="text-[15px] font-normal leading-none">
-              {t('no_selection')}
-            </span>
+            {isRoulette ? (
+              <span className="max-w-[300px] px-8 text-center text-[14px] font-normal leading-snug text-muted-foreground">
+                {t('roulette_slip_hint')}
+              </span>
+            ) : (
+              <span className="text-[15px] font-normal leading-none">
+                {t('no_selection')}
+              </span>
+            )}
             <Button
               variant="betNow"
               size="icon-sm"
@@ -1222,7 +1325,28 @@ export default function BettingSlip() {
         <Separator />
 
         <CardFooter className="relative flex shrink-0 flex-col bg-card p-0">
-          {effectiveMode !== 'SYSTEM' ? (
+          {isRoulette ? (
+            // ROULETTE: l'importo è quello delle fiches posate sul tavolo
+            <>
+              <div className="h-[30px] w-full bg-card-header" />
+              <div className="relative top-[7px] flex w-full flex-row items-center justify-between px-4 py-3">
+                <span className="text-[15px] font-semibold">
+                  {t('total_played').toUpperCase()}
+                </span>
+                <span className="text-[15px] font-bold tabular-nums">
+                  {currencySymbol} {rouletteTotal.toFixed(2)}
+                </span>
+              </div>
+              <div className="relative top-[3px] flex w-full flex-row items-center justify-between px-4 py-3">
+                <span className="text-[17px] font-semibold">
+                  {t('potential_win').toUpperCase()}
+                </span>
+                <span className="text-[17px] font-semibold tabular-nums">
+                  {currencySymbol} {roulettePotential.toFixed(2)}
+                </span>
+              </div>
+            </>
+          ) : effectiveMode !== 'SYSTEM' ? (
             // SINGOLA / MULTIPLA
             <>
               <div className="h-[30px] w-full bg-card-header" />

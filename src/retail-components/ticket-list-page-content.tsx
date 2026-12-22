@@ -883,15 +883,16 @@ export default function TicketListPageContent({
             )}
           >
             <colgroup>
-              <col style={{ width: '11.11%' }} /> {/* ticket_id  */}
-              <col style={{ width: '11.11%' }} /> {/* data/ora   */}
-              <col style={{ width: '11.11%' }} /> {/* terminale  */}
-              <col style={{ width: '11.11%' }} /> {/* prodotto   */}
-              <col style={{ width: '11.11%' }} /> {/* puntata    */}
-              <col style={{ width: '11.11%' }} /> {/* vinto      */}
-              <col style={{ width: '11.11%' }} /> {/* stato      */}
-              <col style={{ width: '11.11%' }} /> {/* saldo      */}
-              <col style={{ width: '11.12%' }} /> {/* bottone    */}
+              {/* colonne: ticket_id, data/ora, terminale, prodotto, puntata, vinto, stato, saldo, bottone */}
+              <col style={{ width: '11.11%' }} />
+              <col style={{ width: '11.11%' }} />
+              <col style={{ width: '11.11%' }} />
+              <col style={{ width: '11.11%' }} />
+              <col style={{ width: '11.11%' }} />
+              <col style={{ width: '11.11%' }} />
+              <col style={{ width: '11.11%' }} />
+              <col style={{ width: '11.11%' }} />
+              <col style={{ width: '11.12%' }} />
             </colgroup>
             <thead
               className={cn(

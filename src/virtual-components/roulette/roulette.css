@@ -1,0 +1,916 @@
+/* Roulette dentro la grafica dell'app: pannelli con l'intestazione delle
+   altre schede (--card-header), statistiche su carta bianca, tappeto e ruota
+   su un panno ricavato dal colore primario della skin. Restano i colori
+   propri della roulette: rosso, nero e verde dei numeri, colori delle fiches.
+   Struttura del tavolo dalla skin /mobile/ di pg-roulette. Tutto sotto .pgr.
+
+   Desktop (>= 1280): statistiche | tavolo + fiches | ruota, alti quanto la
+   schedina, così a 1920x1080 la pagina non scorre. */
+
+.pgr {
+  --pgr-red: #c62828;
+  --pgr-red-dark: #9e1b1b;
+  --pgr-black: #1f252b;
+  --pgr-black-dark: #0f1317;
+  --pgr-green: #1f8f55;
+  --pgr-green-dark: #146b3e;
+  --pgr-felt: color-mix(in srgb, hsl(var(--primary)) 78%, black);
+  --pgr-felt-dark: color-mix(in srgb, hsl(var(--primary)) 45%, black);
+  --pgr-line: rgba(255, 255, 255, 0.32);
+  --pgr-accent: hsl(var(--tertiary));
+  --num: var(--font-barlow), 'Barlow Condensed', 'Arial Narrow', sans-serif;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'tavolo'
+    'ruota'
+    'stat';
+  gap: 12px;
+  color: hsl(var(--card-foreground));
+  user-select: none;
+  touch-action: manipulation;
+}
+.pgr button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.pgr button:disabled {
+  cursor: default;
+}
+
+/* ---------------------------------------------------------------- pannelli */
+.pgr .pannello {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: hsl(var(--card));
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+  overflow: hidden;
+}
+.pgr .pannello-stat {
+  grid-area: stat;
+}
+.pgr .pannello-tavolo {
+  grid-area: tavolo;
+}
+.pgr .pannello-ruota {
+  grid-area: ruota;
+}
+.pgr .testata {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 12px;
+  background: hsl(var(--card-header));
+  color: hsl(var(--card-header-foreground));
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.pgr .testata small {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.75;
+  text-transform: none;
+}
+.pgr .scelta {
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.pgr .scelta option {
+  color: #111;
+  background: #fff;
+  text-transform: none;
+}
+.pgr .evento {
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: none;
+}
+.pgr .evento b {
+  margin-left: 4px;
+  font-weight: 700;
+}
+/* timer come nel carosello: casella bianca con le cifre */
+.pgr .stato {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.pgr .stato strong {
+  min-width: 61px;
+  padding: 4px 8px;
+  background: #fff;
+  color: #000;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pgr .stato.chiusura strong {
+  background: #d32f2f;
+  color: #fff;
+}
+
+/* ------------------------------------------------------------ statistiche */
+.pgr .statistiche {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: thin;
+}
+.pgr .vuote {
+  margin: auto 0;
+  padding: 0 12px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+}
+.pgr .riquadro {
+  padding: 10px 0 12px;
+  border-bottom: 1px solid hsl(var(--border));
+}
+.pgr .riquadro:last-of-type {
+  border-bottom: 0;
+}
+.pgr .statistiche h3 {
+  margin: 12px 0 6px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+.pgr .riquadro > h3:first-child,
+.pgr .due-colonne h3:first-child,
+.pgr .caldi-freddi h3 {
+  margin-top: 0;
+}
+.pgr .due-colonne {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.pgr .barra-colori,
+.pgr .barra-doppia {
+  display: flex;
+  height: 22px;
+  overflow: hidden;
+  background: hsl(var(--muted));
+}
+.pgr .barra-colori i,
+.pgr .barra-doppia i {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  transition: width 0.5s;
+}
+.pgr .barra-colori .verde {
+  flex: 0 0 auto;
+  min-width: 30px;
+}
+.pgr .barra-doppia i {
+  background: var(--pgr-accent);
+}
+.pgr .barra-doppia i.secondo {
+  background: color-mix(in srgb, var(--pgr-accent) 30%, white);
+  color: hsl(var(--card-foreground));
+}
+.pgr .barra-doppia.rossa i {
+  background: var(--pgr-red);
+}
+.pgr .barra-doppia.rossa i.secondo {
+  background: color-mix(in srgb, var(--pgr-red) 28%, white);
+  color: var(--pgr-red-dark);
+}
+.pgr .barra-doppia.nera i {
+  background: var(--pgr-black);
+}
+.pgr .barra-doppia.nera i.secondo {
+  background: color-mix(in srgb, var(--pgr-black) 22%, white);
+  color: var(--pgr-black);
+}
+.pgr i.stretta {
+  font-size: 9px;
+}
+.pgr .riga-stat {
+  display: grid;
+  grid-template-columns: 40px 1fr 32px;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.pgr .riga-stat i {
+  display: block;
+  height: 12px;
+  overflow: hidden;
+  background: hsl(var(--muted));
+}
+.pgr .riga-stat i b {
+  display: block;
+  height: 100%;
+  background: var(--pgr-accent);
+  transition: width 0.5s;
+}
+.pgr .riga-stat em {
+  font-style: normal;
+  font-weight: 600;
+  text-align: right;
+}
+.pgr .ultimi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.pgr .ultimi span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font: 600 13px/1 var(--num);
+  color: #fff;
+}
+.pgr .settori {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.pgr .settori div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 8px;
+  background: hsl(var(--muted));
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.pgr .settori b {
+  font: 700 14px/1 var(--num);
+  color: hsl(var(--primary));
+}
+.pgr .settori em {
+  font-style: normal;
+  font-weight: 600;
+}
+.pgr .caldi-freddi {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.pgr .caldo {
+  color: #e8590c;
+}
+.pgr .freddo {
+  color: hsl(var(--tertiary));
+}
+.pgr .colonna {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.pgr .colonna span {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: 3px 8px;
+  font: 600 14px/1.35 var(--num);
+  color: #fff;
+}
+.pgr .colonna span small {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+.pgr .nota {
+  margin: auto 0 0;
+  padding-top: 6px;
+  text-align: right;
+  font-size: 10px;
+  color: hsl(var(--muted-foreground));
+}
+
+/* colori dei numeri, ovunque */
+.pgr .rosso {
+  background: linear-gradient(180deg, var(--pgr-red), var(--pgr-red-dark));
+}
+.pgr .nero {
+  background: linear-gradient(180deg, var(--pgr-black), var(--pgr-black-dark));
+}
+.pgr .verde {
+  background: linear-gradient(180deg, var(--pgr-green), var(--pgr-green-dark));
+}
+
+/* ------------------------------------------------------------------ ruota */
+.pgr .scena {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: radial-gradient(
+    120% 90% at 50% 30%,
+    var(--pgr-felt) 0%,
+    var(--pgr-felt-dark) 100%
+  );
+  color: #fff;
+}
+.pgr .ruota {
+  position: relative;
+  flex: none;
+  width: 104px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.5),
+    0 0 0 3px rgba(255, 255, 255, 0.12);
+  container-type: inline-size;
+}
+.pgr .ruota > div,
+.pgr .ruota svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pgr .ultimi-giro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.pgr .ultimi-giro span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  font: 700 15px/1 var(--num);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+.pgr .ultimi-giro span:first-child {
+  width: 40px;
+  height: 40px;
+  font-size: 20px;
+  box-shadow: 0 0 0 2px #fff;
+}
+.pgr .giocato {
+  margin-left: auto;
+  text-align: right;
+  font-size: 11px;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.pgr .giocato strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* durante l'estrazione la ruota va al centro dello schermo, grande */
+.pgr .scena.estrazione .ruota {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 60;
+  width: min(92vw, 70vh, 560px);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  perspective: 1400px;
+  animation: pgr-entra-ruota 0.4s ease-out;
+}
+@keyframes pgr-entra-ruota {
+  from {
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+.pgr .scena.estrazione .ruota > div {
+  transform: rotateX(15deg);
+  transform-origin: 50% 52%;
+}
+.pgr.in-estrazione::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  /* niente backdrop-filter: la sfocatura a tutto schermo si ricalcolava a
+     ogni fotogramma della ruota e la faceva scendere a 20-30 fps */
+  background: rgba(8, 15, 26, 0.68);
+  animation: pgr-velo 0.35s ease-out;
+}
+@keyframes pgr-velo {
+  from {
+    opacity: 0;
+  }
+}
+.pgr .numero-centro {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 32%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(8, 10, 14, 0.92);
+  border: 3px solid #fff;
+  color: #fff;
+  font: 700 clamp(14px, 13cqw, 64px) / 1 var(--num);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+}
+.pgr .numero-centro.n-rosso {
+  background: var(--pgr-red);
+}
+.pgr .numero-centro.n-verde {
+  background: var(--pgr-green);
+}
+
+/* ----------------------------------------------------------------- tavolo */
+.pgr .tappeto {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px;
+  gap: 10px;
+  padding: 10px;
+  background: radial-gradient(
+    120% 90% at 50% 20%,
+    var(--pgr-felt) 0%,
+    var(--pgr-felt-dark) 100%
+  );
+}
+.pgr .tavolo {
+  min-height: 0;
+  height: clamp(520px, 74vh, 820px);
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  gap: 4px;
+  font-family: var(--num);
+}
+.pgr .griglia {
+  display: grid;
+  grid-template-columns: 30px 1fr 26px 46px;
+  grid-template-rows: minmax(30px, 0.8fr) repeat(12, 1fr);
+  gap: 3px;
+  min-height: 0;
+}
+.pgr .cella {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--pgr-line);
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  font: 600 22px/1 var(--num);
+  transition:
+    filter 0.12s,
+    box-shadow 0.12s;
+}
+.pgr .cella.rosso {
+  background: linear-gradient(180deg, var(--pgr-red), var(--pgr-red-dark));
+}
+.pgr .cella.nero {
+  background: linear-gradient(180deg, var(--pgr-black), var(--pgr-black-dark));
+}
+.pgr .cella.verde {
+  background: linear-gradient(180deg, var(--pgr-green), var(--pgr-green-dark));
+}
+.pgr .cella.esterna {
+  font-size: 16px;
+  letter-spacing: 0.6px;
+}
+.pgr .cella.verticale {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  text-transform: uppercase;
+}
+.pgr .cella.piccola {
+  font-size: 13px;
+  line-height: 1.1;
+  text-align: center;
+}
+.pgr .tavolo:not(.chiuso) .cella:not(.zona):hover {
+  filter: brightness(1.25);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+}
+.pgr .zeri {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 3px;
+  min-height: 0;
+}
+.pgr .dozzina {
+  grid-column: 1;
+}
+.pgr .meta {
+  grid-column: 3;
+}
+.pgr .combo {
+  grid-column: 4;
+}
+.pgr .numeri {
+  position: relative;
+  grid-column: 2;
+  grid-row: 2 / span 12;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(12, 1fr);
+  gap: 3px;
+  min-height: 0;
+}
+.pgr .riga-chances {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  height: 44px;
+}
+.pgr .riga-sestine {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+  height: 38px;
+}
+.pgr .cella.bersaglio {
+  filter: brightness(1.3);
+  box-shadow: inset 0 0 0 3px var(--pgr-accent);
+}
+.pgr .cella.vincente {
+  z-index: 3;
+  animation: pgr-vince 0.9s ease-in-out infinite alternate;
+}
+@keyframes pgr-vince {
+  from {
+    box-shadow: inset 0 0 0 2px #fff;
+  }
+  to {
+    box-shadow:
+      inset 0 0 0 4px #fff,
+      0 0 18px rgba(255, 255, 255, 0.8);
+    filter: brightness(1.4);
+  }
+}
+.pgr .tavolo.chiuso .cella {
+  cursor: not-allowed;
+}
+.pgr .tavolo.chiuso .numeri,
+.pgr .tavolo.chiuso .riga-chances,
+.pgr .tavolo.chiuso .riga-sestine,
+.pgr .tavolo.chiuso .griglia > .cella {
+  opacity: 0.6;
+}
+
+/* l'ultimo numero estratto resta cerchiato sul tappeto */
+.pgr .cella.ultimo::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 84%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+  animation: pgr-ultimo 0.7s ease-out;
+}
+@keyframes pgr-ultimo {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.2);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* quante volte è uscita la casella, nell'angolo */
+.pgr .conteggio {
+  position: absolute;
+  right: 4px;
+  top: 3px;
+  font:
+    500 10px/1 var(--font-inter),
+    sans-serif;
+  font-style: normal;
+  color: rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+}
+.pgr .cella.verticale .conteggio {
+  right: auto;
+  top: auto;
+  left: 3px;
+  bottom: 4px;
+  writing-mode: horizontal-tb;
+  transform: rotate(180deg);
+}
+
+/* fiche posata sul tavolo */
+.pgr .posata {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font: 700 11px/1 var(--num);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.95),
+    0 3px 6px rgba(0, 0, 0, 0.6);
+  writing-mode: horizontal-tb;
+  animation: pgr-posa 0.18s ease-out;
+}
+.pgr .cella.verticale .posata {
+  transform: rotate(180deg);
+}
+.pgr .posata::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.8);
+}
+@keyframes pgr-posa {
+  from {
+    opacity: 0;
+  }
+}
+
+/* zone fra le caselle: cavallo, terzina, carré e sestina */
+.pgr .cella.zona {
+  position: absolute;
+  z-index: 4;
+  overflow: visible;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+}
+.pgr .cella.zona .posata {
+  position: static;
+  width: 22px;
+  height: 22px;
+  font-size: 10px;
+}
+.pgr .cella.zona.verticale-sottile {
+  width: 18px;
+  height: 4.6%;
+}
+.pgr .cella.zona.orizzontale-sottile {
+  width: 18%;
+  height: 16px;
+}
+.pgr .cella.zona.incrocio {
+  width: 22px;
+  height: 22px;
+}
+.pgr .tavolo:not(.chiuso) .cella.zona:hover,
+.pgr .cella.zona.bersaglio {
+  background: color-mix(in srgb, var(--pgr-accent) 75%, transparent);
+  box-shadow: 0 0 0 1px #fff;
+  filter: none;
+}
+
+/* ----------------------------------------------------------------- fiches */
+.pgr .fiches {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-top: 2px;
+}
+.pgr .fiche,
+.pgr .fiche-trascinata {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font: 700 15px/1 var(--num);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.pgr .fiche {
+  width: 50px;
+  height: 50px;
+  box-shadow:
+    0 3px 6px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 3px rgba(255, 255, 255, 0.15);
+  touch-action: none;
+  transition: transform 0.12s;
+}
+.pgr .fiche:hover {
+  transform: translateY(-2px);
+}
+.pgr .fiche::before,
+.pgr .fiche-trascinata::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 3px dashed rgba(255, 255, 255, 0.85);
+}
+.pgr .fiche::after {
+  content: '';
+  position: absolute;
+  inset: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.pgr .fiche span {
+  position: relative;
+  z-index: 1;
+}
+.pgr .fiche.scelta {
+  transform: scale(1.08);
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 6px var(--pgr-accent),
+    0 4px 10px rgba(0, 0, 0, 0.6);
+}
+.pgr .c1 {
+  background: radial-gradient(circle, #2f8fe0 46%, #1b5e9e 47%);
+}
+.pgr .c2 {
+  background: radial-gradient(circle, #9b4bd6 46%, #5f2a8c 47%);
+}
+.pgr .c4 {
+  background: radial-gradient(circle, #2aa55f 46%, #16693c 47%);
+}
+.pgr .c5 {
+  background: radial-gradient(circle, #e07a2a 46%, #9c4f14 47%);
+}
+.pgr .c10 {
+  background: radial-gradient(circle, #f4f0e2 46%, #cbb87d 47%);
+  color: #33290b;
+  text-shadow: none;
+}
+.pgr .annulla {
+  margin-top: auto;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px var(--pgr-line);
+}
+.pgr .annulla:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+}
+.pgr .annulla svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pgr .annulla:disabled {
+  opacity: 0.35;
+}
+.pgr .fiche-trascinata {
+  position: fixed;
+  z-index: 80;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  pointer-events: none;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.6);
+}
+
+/* --------------------------------------------------------------- desktop */
+@media (min-width: 1280px) {
+  /* stessa altezza della schedina (100vh - 84px) meno il carosello */
+  .pgr {
+    height: max(calc(100vh - 152px), 640px);
+    /* colonna del tavolo calcolata dall'altezza: tappeto (pgr - testata -
+       padding) x 0,54 dà caselle circa 2:1; + fiches, spazio e padding */
+    grid-template-columns:
+      300px
+      clamp(
+        480px,
+        calc((max(100vh - 152px, 640px) - 64px) * 0.54 + 86px),
+        700px
+      )
+      minmax(280px, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: 'stat tavolo ruota';
+  }
+  .pgr .tappeto {
+    grid-template-columns: minmax(0, 1fr) 56px;
+  }
+  /* il tavolo prende l'altezza disponibile e la larghezza in proporzione
+     (caselle circa 2:1, come un tappeto vero) */
+  .pgr .tavolo {
+    height: 100%;
+  }
+  .pgr .statistiche {
+    padding: 4px 16px 12px;
+  }
+  /* caldi e freddi riempiono l'altezza rimasta, righe al massimo 38px */
+  .pgr .riquadro.caldi-freddi {
+    flex: 1;
+    align-items: stretch;
+  }
+  .pgr .caldi-freddi > div {
+    display: flex;
+    flex-direction: column;
+  }
+  .pgr .colonna {
+    flex: 1;
+  }
+  .pgr .colonna span {
+    flex: 1;
+    max-height: 38px;
+  }
+  .pgr .riquadro {
+    padding: 14px 0;
+  }
+  .pgr .statistiche h3 {
+    font-size: 12px;
+  }
+  .pgr .barra-colori,
+  .pgr .barra-doppia {
+    height: 26px;
+  }
+  .pgr .barra-colori i,
+  .pgr .barra-doppia i {
+    font-size: 12px;
+  }
+  .pgr .riga-stat {
+    font-size: 12px;
+    margin-bottom: 7px;
+  }
+  .pgr .colonna span {
+    font-size: 16px;
+    padding: 4px 9px;
+  }
+  .pgr .scena {
+    flex-direction: column;
+    justify-content: center;
+    gap: 22px;
+    padding: 20px;
+  }
+  .pgr .ruota {
+    width: min(100%, 400px);
+  }
+  .pgr .ultimi-giro {
+    justify-content: center;
+    max-width: 400px;
+  }
+  .pgr .giocato {
+    margin: 0;
+    text-align: center;
+  }
+}

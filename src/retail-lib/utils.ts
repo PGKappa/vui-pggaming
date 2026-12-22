@@ -151,10 +151,15 @@ export function normalizeMarketName(market: string): string {
   return m
 }
 
-// API URLs - direttamente nel codice per evitare problemi con env online
+// Host del backend PGVirtual. Il default resta nel codice per evitare problemi
+// con env online; NEXT_PUBLIC_PGVIRTUAL_HOST serve solo per lo sviluppo locale.
+const PGVIRTUAL_HOST =
+  process.env.NEXT_PUBLIC_PGVIRTUAL_HOST || 'https://api-btprod.pgvirtual.eu'
+
+// API URLs
 export const API_URLS = {
-  PGVIRTUAL: 'https://api-btprod.pgvirtual.eu',
-  CASHIER_INIT: 'https://api-btprod.pgvirtual.eu/api/init/cashier',
+  PGVIRTUAL: PGVIRTUAL_HOST,
+  CASHIER_INIT: `${PGVIRTUAL_HOST}/api/init/cashier`,
   SOCCER: 'https://cvgl.it/football/incoming.php',
   // Base per altre chiamate se necessario
   BASE: 'https://pg-gaming.stg.startegois.com/proxy',
@@ -163,7 +168,7 @@ export const API_URLS = {
 // Backend PGVirtual: stanleybet ha un'istanza dedicata, tutti gli altri
 // operatori (pg, domenicano, ...) condividono il backend generico "suprema"
 const STANLEYBET_BACKEND = API_URLS.PGVIRTUAL
-const SUPREMA_BACKEND = 'https://api-btprod.pgvirtual.eu'
+const SUPREMA_BACKEND = PGVIRTUAL_HOST
 
 // Risolve il backend PGVirtual corretto in base all'operatore (default: suprema)
 export function getPGVirtualBaseUrl(operator?: string): string {

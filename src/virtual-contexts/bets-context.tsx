@@ -2,6 +2,7 @@
 
 import { useClockEffect } from '@/virtual-lib/use-clock'
 import { getBettingLimits } from '@/virtual-lib/betting-limits'
+import { isRouletteDiscipline } from '@/virtual-lib/roulette-slip'
 import { Bet, BetEntry, Selection, SubmittedTicket } from '@/virtual-lib/types'
 import { RootContext } from '@/virtual-contexts/root-context'
 import {
@@ -57,6 +58,8 @@ export type BetsContextType = {
       eventNumber: number
     }[],
   ) => void
+  /** roulette: aggiunge (o toglie, con importo negativo) fiches a una casella */
+  changeRouletteStake: (market: string, bet: Bet, delta: number) => void
 }
 
 const defaultBetsContext: BetsContextType = {
@@ -75,9 +78,22 @@ const defaultBetsContext: BetsContextType = {
   restoreLastSubmittedTicket: () => {},
   addBets: () => {},
   removeBets: () => {},
+  changeRouletteStake: () => {},
 }
 
 export const BetsContext = createContext<BetsContextType>(defaultBetsContext)
+
+// La roulette va in una schedina a parte: game-roulette rifiuta schedine con
+// eventi di altri giochi, e le due roulette sono giochi diversi
+const mixesGames = (entries: BetEntry[], discipline: string) =>
+  entries.some(
+    (entry) =>
+      (isRouletteDiscipline(discipline) ||
+        isRouletteDiscipline(entry.bet.discipline)) &&
+      entry.bet.discipline !== discipline,
+  )
+
+const roundCents = (value: number) => Math.round(value * 100) / 100
 
 // Raggruppa le scommesse per evento e disciplina
 function getBetsByEvent(betEntries: BetEntry[]): { [key: string]: BetEntry[] } {
@@ -135,6 +151,11 @@ export default function BetsContextProvider(props: {
   // inizializzazione pigra: il localStorage si legge solo al primo render
   const [betsContext, setBetsContext] =
     useState<BetsContextType>(getBetsContext)
+  const entriesRef = useRef(betsContext.betEntries)
+  entriesRef.current = betsContext.betEntries
+  const isRouletteSlip = betsContext.betEntries.some((entry) =>
+    isRouletteDiscipline(entry.bet.discipline),
+  )
 
   // Stato per il toggle Multiple/System
   const [systemToggleMode, setSystemToggleMode] = useState<
@@ -143,6 +164,8 @@ export default function BetsContextProvider(props: {
 
   // Calcola se il toggle System è abilitato
   const isSystemToggleEnabled = useMemo(() => {
+    // roulette: sempre singola, con un importo per selezione
+    if (isRouletteSlip) return false
     const eventGroups = Object.values(betsContext.betsByEvent)
 
     // Se almeno un evento ha 2+ bet -> SOLO SYSTEM (no toggle)
@@ -158,14 +181,14 @@ export default function BetsContextProvider(props: {
       (group) => group.length === 1,
     )
     return eventsWithSingleBet.length >= 2
-  }, [betsContext.betsByEvent])
+  }, [betsContext.betsByEvent, isRouletteSlip])
 
   // Determina la modalità di betting (stessa regola del retail):
   // - più selezioni sullo stesso evento -> SYSTEM obbligatorio, anche con un
   //   solo evento (le quote dello stesso evento non si moltiplicano)
   // - 2+ eventi con una selezione ciascuno -> scelta dell'utente col toggle
   const betMode: BetMode = useMemo(() => {
-    if (betsContext.betEntries.length <= 1) return 'SINGLE'
+    if (betsContext.betEntries.length <= 1 || isRouletteSlip) return 'SINGLE'
     const hasEventWithMultipleBets = Object.values(
       betsContext.betsByEvent,
     ).some((group) => group.length > 1)
@@ -177,6 +200,7 @@ export default function BetsContextProvider(props: {
     betsContext.betsByEvent,
     isSystemToggleEnabled,
     systemToggleMode,
+    isRouletteSlip,
   ])
 
   // Se il toggle non è più disponibile si torna alla multipla
@@ -246,6 +270,10 @@ export default function BetsContextProvider(props: {
   const addBet = useCallback(
     (market: string, bet: Bet) => {
       const newEntry = { id: betsContext.lastId + 1, bet, market }
+      if (mixesGames(betsContext.betEntries, bet.discipline)) {
+        toast.error(tRef.current('roulette_slip_mixed'))
+        return
+      }
       if (!checkSystemLimits([newEntry])) {
         return
       }
@@ -256,7 +284,7 @@ export default function BetsContextProvider(props: {
         lastId: prev.lastId + 1,
       }))
     },
-    [betsContext.lastId, checkSystemLimits],
+    [betsContext.lastId, betsContext.betEntries, checkSystemLimits],
   )
 
   // Rimuovi scommessa: solo quella della corsa indicata (stesso mercato e
@@ -358,6 +386,14 @@ export default function BetsContextProvider(props: {
           ) === index,
       )
       if (freshBets.length === 0) return
+      if (
+        freshBets.some((bet) =>
+          mixesGames(betsContext.betEntries, bet.discipline),
+        )
+      ) {
+        toast.error(tRef.current('roulette_slip_mixed'))
+        return
+      }
 
       const newEntries = freshBets.map((bet, index) => ({
         id: betsContext.lastId + index + 1,
@@ -378,6 +414,49 @@ export default function BetsContextProvider(props: {
       })
     },
     [betsContext.lastId, betsContext.betEntries, checkSystemLimits],
+  )
+
+  // Roulette: fiches su una casella. La riga nasce alla prima fiche, somma le
+  // successive e sparisce quando l'importo torna a zero (annulla). Nessun
+  // limite di selezioni del sistema: la schedina è singola.
+  const changeRouletteStake = useCallback(
+    (market: string, bet: Bet, delta: number) => {
+      if (delta > 0 && mixesGames(entriesRef.current, bet.discipline)) {
+        toast.error(tRef.current('roulette_slip_mixed'))
+        return
+      }
+      setBetsContext((prev) => {
+        const index = prev.betEntries.findIndex(
+          (entry) =>
+            entry.market === market &&
+            entry.bet.discipline === bet.discipline &&
+            entry.bet.event.number === bet.event.number &&
+            entry.bet.option.outcome === bet.option.outcome,
+        )
+        if (index < 0) {
+          if (delta <= 0) return prev
+          return {
+            ...prev,
+            betEntries: [
+              ...prev.betEntries,
+              { id: prev.lastId + 1, market, bet, stake: roundCents(delta) },
+            ],
+            lastId: prev.lastId + 1,
+          }
+        }
+        const stake = roundCents((prev.betEntries[index].stake ?? 0) + delta)
+        return {
+          ...prev,
+          betEntries:
+            stake > 0
+              ? prev.betEntries.map((entry, i) =>
+                  i === index ? { ...entry, stake } : entry,
+                )
+              : prev.betEntries.filter((_, i) => i !== index),
+        }
+      })
+    },
+    [],
   )
 
   // Rimuovi multiple scommesse
@@ -430,8 +509,10 @@ export default function BetsContextProvider(props: {
       restoreLastSubmittedTicket,
       addBets,
       removeBets,
+      changeRouletteStake,
     }))
   }, [
+    changeRouletteStake,
     addBet,
     addBets,
     betMode,

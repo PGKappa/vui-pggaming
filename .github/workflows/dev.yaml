@@ -1,0 +1,54 @@
+name: Deploy dev to S3 + CloudFront
+
+on:
+  push:
+    branches:
+      - dev
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 22
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 9
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Build project
+        run: pnpm build
+        shell: bash
+        env:
+          NEXT_PUBLIC_FE_VERSION: dev-v1.${{ github.run_number }}
+          NEXT_PUBLIC_PGVIRTUAL_HOST: https://apidev.pgvirtual.eu
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: sa-east-1
+
+      - name: Sync dist to S3
+        run: |
+          aws s3 sync out s3://dev-942937042393-eu-west-1-an/vui-pggaming-dev --delete
+
+      # ID della distribuzione dev: variabile di repository su GitHub
+      # (Settings > Secrets and variables > Actions > Variables)
+      - name: Create CloudFront Invalidation
+        if: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID_DEV != '' }}
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ vars.CLOUDFRONT_DISTRIBUTION_ID_DEV }} \
+            --paths "/*"

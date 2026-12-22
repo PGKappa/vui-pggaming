@@ -10,6 +10,12 @@ import { Badge } from './ui/badge'
 import { Button } from './ui/button'
 import { Checkbox } from '@/virtual-components/ui/checkbox'
 import { usePathname } from 'next/navigation'
+import { RootContext } from '@/virtual-contexts/root-context'
+import {
+  isRouletteDiscipline,
+  rouletteMarketName,
+  rouletteSelectionName,
+} from '@/virtual-lib/roulette-slip'
 
 // I mercati corse sono salvati con il nome interno (usato anche per il ticket):
 // qui li traduciamo solo per la visualizzazione.
@@ -45,6 +51,9 @@ export default function EventBets(props: {
   const { removeBet, removeEventBets, toggleEventBetsFixed } =
     useContext(BetsContext)
   const pathname = usePathname()
+  const rootContext = useContext(RootContext)
+  const currencySymbol = rootContext?.getCurrencySymbol?.() || '€'
+  const isRoulette = isRouletteDiscipline(eventBets[0].bet.discipline)
 
   const timeToEventStart = useTimeLeft(eventBets[0].bet.event.startingAt)
 
@@ -53,6 +62,10 @@ export default function EventBets(props: {
     if (discipline === 'DOGS') return t('dog6_racing')
     if (discipline === 'DOGS8') return t('dog8_racing')
     if (discipline === 'HORSES') return t('horse6_racing')
+    if (discipline === Discipline.ROULETTE)
+      return `${t('roulette')} ${t('roulette_european')}`
+    if (discipline === Discipline.ROULETTE_US)
+      return `${t('roulette')} ${t('roulette_american')}`
 
     if (eventBets[0]?.bet?.event?.name) {
       return eventBets[0].bet.event.name
@@ -128,6 +141,12 @@ export default function EventBets(props: {
               {t('round').toUpperCase()} {firstBet.event.number}
             </span>
           </div>
+        ) : isRoulette ? (
+          <div className="ml-[3px] flex items-center pb-[4px]">
+            <span className="text-[13px] font-normal uppercase text-tertiary">
+              ID {firstBet.event.number}
+            </span>
+          </div>
         ) : (
           <div className="ml-[3px] flex items-center pb-[4px]">
             {/* circuito (6 o 8 corridori) e ID corsa, come in cassa */}
@@ -147,18 +166,37 @@ export default function EventBets(props: {
             {/* mercato | corridore | quota in tre spazi uguali, corridore al centro */}
             <div className="grid min-w-0 flex-1 grid-cols-3 items-center gap-2">
               <span className="min-w-0 truncate text-[12px] capitalize leading-tight">
-                {translateMarket(betEntry.market, betEntry.bet.discipline)}
+                {isRoulette
+                  ? rouletteMarketName(
+                      betEntry.market,
+                      betEntry.bet.option.outcome,
+                    )
+                  : translateMarket(betEntry.market, betEntry.bet.discipline)}
               </span>
               <span
                 className="min-w-0 truncate text-center text-[13px] font-normal leading-tight"
                 title={betEntry.bet.competitorName}
               >
-                {translateOutcome(betEntry.bet.option.outcome)}
+                {isRoulette ? (
+                  <>
+                    {rouletteSelectionName(
+                      betEntry.market,
+                      betEntry.bet.option.outcome,
+                    )}{' '}
+                    <span className="text-[11px] opacity-70">
+                      ×{betEntry.bet.option.decPrice}
+                    </span>
+                  </>
+                ) : (
+                  translateOutcome(betEntry.bet.option.outcome)
+                )}
                 {betEntry.bet.competitorName &&
                   ` ${betEntry.bet.competitorName}`}
               </span>
               <span className="relative right-1 text-right text-[13px] font-semibold">
-                {betEntry.bet.option.decPrice.toFixed(2)}
+                {isRoulette
+                  ? `${currencySymbol} ${(betEntry.stake ?? 0).toFixed(2)}`
+                  : betEntry.bet.option.decPrice.toFixed(2)}
               </span>
             </div>
             <Button

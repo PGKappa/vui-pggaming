@@ -33,17 +33,14 @@ export function findRacingChannel(
   }
 }
 
-
 const FOOTBALL_STREAM_URL =
   'https://st12.net4media.net:8082/nuvometa/c510a754-V140-Trident-Football-492d2a7a15b5/playlist.m3u8'
 
 export type DisciplineStream = {
-  
   urls: string[]
-  
+
   embedded: boolean
 }
-
 
 export function getDisciplineStream(
   cashierData: any,
@@ -51,6 +48,13 @@ export function getDisciplineStream(
 ): DisciplineStream | undefined {
   if (discipline === Discipline.FOOTBALL) {
     return { urls: [FOOTBALL_STREAM_URL], embedded: false }
+  }
+  // la roulette non ha video: la ruota è disegnata nella pagina
+  if (
+    discipline === Discipline.ROULETTE ||
+    discipline === Discipline.ROULETTE_US
+  ) {
+    return undefined
   }
 
   const channels: any[] = Array.isArray(cashierData?.channels)
@@ -74,4 +78,39 @@ export function getDisciplineStream(
   if (urls.length === 0) return undefined
 
   return { urls, embedded: stream?.type === 'embedded' }
+}
+
+export type RouletteVariant = 'european' | 'american'
+
+export type RouletteChannel = {
+  id: number
+  name?: string
+  game_id: string
+  variant: RouletteVariant
+  next_events?: {
+    int_pal_id: number
+    int_event_id: number
+    since: number
+    start_time: string
+  }[]
+  prev_events?: {
+    int_pal_id: number
+    int_event_id: number
+    start_time: string
+    since: number
+    is_void?: boolean
+    result?: { pocket: number; label: string; color: 'red' | 'black' | 'green' }
+  }[]
+}
+
+// Canali roulette restituiti da cashier_init: game_id "roulette37" (europea,
+// 37 caselle) o "roulette38" (americana, con lo 00), categoria "number".
+export function findRouletteChannels(channels: any[]): RouletteChannel[] {
+  return channels
+    .filter((c) => isString(c?.game_id) && /^roulette\d+$/i.test(c.game_id))
+    .map((c) => ({
+      ...c,
+      id: Number(c.id),
+      variant: /38$/.test(c.game_id) ? 'american' : 'european',
+    }))
 }

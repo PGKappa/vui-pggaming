@@ -386,6 +386,8 @@ export type TicketDetailSelection = {
       description: string
       odds: string
       status: number
+      /** roulette: importo della singola casella */
+      stake?: string | number
     }[]
   }[]
 }

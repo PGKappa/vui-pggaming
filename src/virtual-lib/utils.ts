@@ -6,7 +6,9 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 // API URLs per Virtual: l'host del backend è scritto solo qui
-const PGVIRTUAL_HOST = 'https://api-btprod.pgvirtual.eu'
+// (NEXT_PUBLIC_PGVIRTUAL_HOST lo sostituisce nello sviluppo locale)
+const PGVIRTUAL_HOST =
+  process.env.NEXT_PUBLIC_PGVIRTUAL_HOST || 'https://api-btprod.pgvirtual.eu'
 
 export const API_URLS = {
   PGVIRTUAL: PGVIRTUAL_HOST,

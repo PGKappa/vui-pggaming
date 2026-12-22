@@ -106,6 +106,10 @@ export enum Discipline {
   DOGS8 = 'DOGS8',
   HORSES = 'HORSES',
   FOOTBALL = 'FOOTBALL',
+  /** roulette europea (canale roulette37) */
+  ROULETTE = 'ROULETTE',
+  /** roulette americana (canale roulette38) */
+  ROULETTE_US = 'ROULETTE_US',
 }
 
 export type UpcomingMatch = {
@@ -208,6 +212,8 @@ export type Bet = {
     name: string
     number: number
     startingAt: Date
+    /** int_pal_id dell'evento, per il ticket */
+    palimpsestId?: string
   }
   discipline: Discipline
   competitors: string
@@ -222,6 +228,8 @@ export type BetEntry = {
   market: string
   bet: Bet
   fixed?: boolean
+  /** roulette: importo della singola selezione (fiches posate) */
+  stake?: number
 }
 
 export type SystemGroup = {
