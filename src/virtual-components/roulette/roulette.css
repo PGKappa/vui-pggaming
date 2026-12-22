@@ -861,15 +861,14 @@
   /* stessa altezza della schedina (100vh - 84px) meno il carosello */
   .pgr {
     height: max(calc(100vh - 152px), 640px);
-    /* colonna del tavolo calcolata dall'altezza: tappeto (pgr - testata -
-       padding) x 0,54 dà caselle circa 2:1; + fiches, spazio e padding */
+    /* il tavolo finisce a metà schermo: lo spazio fra tavolo e ruota cade
+       al centro della pagina. Con pagina = griglia + 436px (margini 2x12,
+       schedina 400, spazio 12) e griglia a 12px dal bordo, il centro è a
+       50% + 206px della griglia; tolti statistiche (300), spazio (12) e
+       mezzo spazio (6) resta 50% - 112px */
     grid-template-columns:
       300px
-      clamp(
-        480px,
-        calc((max(100vh - 152px, 640px) - 64px) * 0.54 + 86px),
-        700px
-      )
+      max(480px, calc(50% - 112px))
       minmax(280px, 1fr);
     grid-template-rows: minmax(0, 1fr);
     grid-template-areas: 'stat tavolo ruota';
