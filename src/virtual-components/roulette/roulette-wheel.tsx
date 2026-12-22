@@ -1,7 +1,8 @@
 'use client'
 // Ruota in SVG, portata da pg-roulette (public/js/wheel.js). Il rotore gira
 // sempre; al lancio la pallina corre in senso antiorario sulla pista,
-// rallenta, cade e resta nella casella estratta.
+// rallenta, scende a spirale verso le caselle, sbatte sui separatori e fa
+// qualche salto sempre più basso prima di fermarsi nella casella estratta.
 //
 // Fluidità: la ruota è divisa in strati sovrapposti (conca fissa, rotore,
 // pallina, riflessi fissi). A ogni fotogramma cambiano solo i `transform` CSS
@@ -12,6 +13,7 @@
 
 import { RouletteVariant } from '@/virtual-lib/channels'
 import { colorOf, labelOf, WHEEL_ORDER } from '@/virtual-lib/roulette'
+import { rouletteSounds } from '@/virtual-lib/roulette-sounds'
 import { useEffect, useRef } from 'react'
 
 const NS = 'http://www.w3.org/2000/svg'
@@ -75,13 +77,38 @@ const polar = (r: number, deg: number): [number, number] => {
   return [r * Math.sin(a), -r * Math.cos(a)]
 }
 const easeOutCubic = (p: number) => 1 - (1 - p) ** 3
-const easeOutBounce = (p: number) => {
-  const n = 7.5625
-  const d = 2.75
-  if (p < 1 / d) return n * p * p
-  if (p < 2 / d) return n * (p -= 1.5 / d) * p + 0.75
-  if (p < 2.5 / d) return n * (p -= 2.25 / d) * p + 0.9375
-  return n * (p -= 2.625 / d) * p + 0.984375
+const easeInQuad = (p: number) => p * p
+const easeOutQuad = (p: number) => 1 - (1 - p) ** 2
+
+/** Fasi del lancio, in frazioni della durata. */
+const DROP_AT = 0.6 // lascia la pista e scende a spirale
+const IMPACT_AT = 0.74 // tocca i separatori: da qui salta
+/** Raggio del primo impatto: il bordo esterno delle caselle. */
+const IMPACT_RADIUS = R.pocketOuter - 8
+/**
+ * Salti dopo l'impatto: fine di ogni salto (frazione della fase) e altezza
+ * relativa. L'ultimo tratto, ad altezza 0, è l'assestamento nella casella.
+ */
+const HOPS: [end: number, height: number][] = [
+  [0.3, 1],
+  [0.53, 0.55],
+  [0.7, 0.28],
+  [0.82, 0.12],
+  [1, 0],
+]
+/** Altezza del salto più alto: ingrandimento della pallina e stacco ombra. */
+const HOP_SCALE = 0.5
+const HOP_SHADOW = 14
+
+/** Altezza del salto (0..1) nella fase dei salti `q` (0..1). */
+function hopHeight(q: number) {
+  let from = 0
+  for (const [end, height] of HOPS) {
+    if (q <= end)
+      return height * Math.sin((Math.PI * (q - from)) / (end - from))
+    from = end
+  }
+  return 0
 }
 
 type Spin = {
@@ -90,6 +117,15 @@ type Spin = {
   start: number
   end: number
   index: number
+  /**
+   * Distanza (gradi) dalla casella estratta, sul rotore, al primo impatto:
+   * da lì la pallina salta sopra le caselle girando con il rotore.
+   */
+  impactOffset?: number
+  /** esponente della frenata nei salti: raccorda la velocità all'impatto */
+  impactEase?: number
+  /** tratto di HOPS in corso, per il colpo all'inizio di ogni salto */
+  hopSegment?: number
 }
 
 class Wheel {
@@ -101,6 +137,8 @@ class Wheel {
     angle: 0,
     radius: R.ballTrack,
     lockedIndex: null as number | null,
+    /** altezza del salto, 0 = appoggiata */
+    hop: 0,
   }
   private spin: Spin | null = null
   private last = performance.now()
@@ -128,6 +166,7 @@ class Wheel {
   }
 
   destroy() {
+    rouletteSounds()?.stopRolling()
     cancelAnimationFrame(this.raf)
     this.resize.disconnect()
   }
@@ -449,11 +488,13 @@ class Wheel {
       angle: 0,
       radius: R.ballPocket,
       lockedIndex: index,
+      hop: 0,
     }
   }
 
   /** Toglie la pallina dalla ruota (nuovo giro in attesa). */
   clear() {
+    if (this.spin) rouletteSounds()?.stopRolling()
     this.spin = null
     this.scia(0)
     this.ball = {
@@ -461,6 +502,7 @@ class Wheel {
       angle: 0,
       radius: R.ballTrack,
       lockedIndex: null,
+      hop: 0,
     }
     this.showBall(false)
   }
@@ -480,9 +522,10 @@ class Wheel {
     angle: number,
     dx = 0,
     dy = 0,
+    zoom = 1,
   ) {
     const [x, y] = polar(radius, angle)
-    el.style.transform = `translate3d(${(x + dx) * this.scale}px,${(y + dy) * this.scale}px,0)`
+    el.style.transform = `translate3d(${(x + dx) * this.scale}px,${(y + dy) * this.scale}px,0)${zoom === 1 ? '' : ` scale(${zoom})`}`
   }
 
   /** Lancia la pallina: si ferma sulla casella `pocket` dopo `durationMs`. */
@@ -496,11 +539,14 @@ class Wheel {
     let end = target
     while (start - end < 6 * 360) end -= 360
     this.spin = { startedAt: performance.now(), duration, start, end, index }
+    // rotolamento sulla pista fino all'impatto con le caselle
+    rouletteSounds()?.roll(IMPACT_AT * duration)
     this.ball = {
       visible: true,
       angle: start,
       radius: R.ballTrack,
       lockedIndex: null,
+      hop: 0,
     }
   }
 
@@ -516,21 +562,63 @@ class Wheel {
     this.rotor = (this.rotor + ROTOR_SPEED * dt) % 360000
 
     if (this.spin) {
-      const { startedAt, duration, start, end, index } = this.spin
+      const spin = this.spin
+      const { startedAt, duration, start, end, index } = spin
       const p = Math.min(1, (now - startedAt) / duration)
       const precedente = this.ball.angle
-      this.ball.angle = start + (end - start) * easeOutCubic(p)
+      const pocketAngle = index * this.seg + this.rotor
+
+      if (p < IMPACT_AT) {
+        // corsa sulla pista, poi discesa a spirale (accelera cadendo)
+        this.ball.angle = start + (end - start) * easeOutCubic(p)
+        const drop = Math.max(0, (p - DROP_AT) / (IMPACT_AT - DROP_AT))
+        this.ball.radius =
+          R.ballTrack + (IMPACT_RADIUS - R.ballTrack) * easeInQuad(drop)
+        this.ball.hop = 0
+      } else {
+        // salti sopra le caselle: la pallina ormai gira con il rotore e
+        // recupera la distanza dalla casella estratta salto dopo salto
+        if (spin.impactOffset === undefined) {
+          // la pallina va verso angoli minori: distanza in avanti, 0..360
+          const offset = (((this.ball.angle - pocketAngle) % 360) + 360) % 360
+          spin.impactOffset = offset
+          // distanza residua offset·(1-q)^k: con k = v·T/offset la pallina
+          // entra nei salti alla velocità che aveva (rispetto al rotore) e
+          // da lì frena soltanto, fino a fermarsi nella casella
+          const relSpeed =
+            Math.abs(this.ball.angle - precedente) / Math.max(0.001, dt) +
+            ROTOR_SPEED
+          const phaseSeconds = ((1 - IMPACT_AT) * duration) / 1000
+          spin.impactEase =
+            offset > 0
+              ? Math.min(3, Math.max(1.2, (relSpeed * phaseSeconds) / offset))
+              : 2
+        }
+        const q = (p - IMPACT_AT) / (1 - IMPACT_AT)
+        // un colpo all'inizio di ogni salto, l'assestamento nell'ultimo tratto
+        const segment = HOPS.findIndex(([end]) => q <= end)
+        if (segment > (spin.hopSegment ?? -1)) {
+          spin.hopSegment = segment
+          const height = HOPS[segment]?.[1] ?? 0
+          if (height > 0) rouletteSounds()?.bounce(height)
+          else rouletteSounds()?.settle()
+        }
+        this.ball.angle =
+          pocketAngle + spin.impactOffset * (1 - q) ** (spin.impactEase ?? 2)
+        this.ball.hop = hopHeight(q)
+        this.ball.radius =
+          IMPACT_RADIUS + (R.ballPocket - IMPACT_RADIUS) * easeOutQuad(q)
+      }
+
       // più corre, più la pallina si allunga: la scia dà il senso del movimento
       const velocita =
         Math.abs(this.ball.angle - precedente) / Math.max(0.001, dt)
-      this.scia(Math.min(7, velocita / 160))
-      const drop = Math.min(1, Math.max(0, (p - 0.62) / 0.3))
-      this.ball.radius =
-        R.ballTrack + (R.ballPocket - R.ballTrack) * easeOutBounce(drop)
+      this.scia(p < IMPACT_AT ? Math.min(7, velocita / 160) : 0)
       if (p >= 1) {
         this.spin = null
         this.ball.lockedIndex = index
         this.ball.radius = R.ballPocket
+        this.ball.hop = 0
         this.scia(0)
       }
     }
@@ -538,8 +626,25 @@ class Wheel {
     this.rotorLayer.style.transform = `rotate(${this.rotor}deg)`
     if (this.ball.visible) {
       const angle = this.ballWorldAngle()
-      this.moveTo(this.ballEl, this.ball.radius, angle)
-      this.moveTo(this.ombraEl, this.ball.radius, angle, 4, 7)
+      // in salto la pallina si avvicina alla vista (più grande) e l'ombra,
+      // che resta sul fondo, si stacca e si allarga
+      const hop = this.ball.hop
+      this.moveTo(
+        this.ballEl,
+        this.ball.radius,
+        angle,
+        0,
+        0,
+        1 + hop * HOP_SCALE,
+      )
+      this.moveTo(
+        this.ombraEl,
+        this.ball.radius,
+        angle,
+        4 + hop * HOP_SHADOW * 0.6,
+        7 + hop * HOP_SHADOW,
+        1 + hop * 0.3,
+      )
       // scia: pallini dietro la pallina (che corre verso angoli minori)
       this.trailEls.forEach((el, k) => {
         if (this.trailGap > 0) {

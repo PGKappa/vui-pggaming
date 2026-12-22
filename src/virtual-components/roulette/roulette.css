@@ -75,6 +75,33 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
+/* interruttore dei suoni, a destra nella testata della ruota */
+.pgr .testata .audio {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.pgr .testata .audio:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.pgr .testata .audio[aria-pressed='false'] {
+  opacity: 0.6;
+}
+.pgr .testata .audio svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .pgr .testata small {
   margin-left: auto;
   font-size: 11px;

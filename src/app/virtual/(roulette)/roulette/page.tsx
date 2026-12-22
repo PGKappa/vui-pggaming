@@ -33,6 +33,10 @@ import {
   WHEEL_SECONDS,
 } from '@/virtual-lib/roulette'
 import {
+  rouletteSounds,
+  useRouletteSoundsEnabled,
+} from '@/virtual-lib/roulette-sounds'
+import {
   rouletteBetOf,
   rouletteDiscipline,
   rouletteSlipBet,
@@ -145,6 +149,30 @@ function RoulettePage() {
   }, [upcoming, discipline, selectedEvent])
   useAutoAdvanceEvent(upcoming, selectedEvent, setSelectedEvent)
 
+  // suoni del tavolo: tic negli ultimi secondi delle puntate e campana alla
+  // chiusura (il carosello passa da solo al giro successivo)
+  const [soundOn, setSoundOn] = useRouletteSoundsEnabled()
+  const secondsLeft = selectedEvent
+    ? Math.ceil((selectedEvent.time.getTime() - now) / 1000)
+    : 0
+  useEffect(() => {
+    if (secondsLeft >= 1 && secondsLeft <= 5) rouletteSounds()?.tick()
+  }, [secondsLeft])
+  const previousEventRef = useRef<UpcomingEvent>()
+  useEffect(() => {
+    const previous = previousEventRef.current
+    previousEventRef.current = selectedEvent
+    if (
+      previous &&
+      selectedEvent &&
+      previous.id !== selectedEvent.id &&
+      previous.discipline === selectedEvent.discipline &&
+      previous.time.getTime() <= Date.now() + 1000
+    ) {
+      rouletteSounds()?.betsClosed()
+    }
+  }, [selectedEvent])
+
   // ultime fiches posate, per il tasto annulla
   const [history, setHistory] = useState<
     { market: string; bet: Bet; amount: number }[]
@@ -224,6 +252,7 @@ function RoulettePage() {
     )
     changeRouletteStake(bet.market, slipBet, amount)
     setHistory((h) => [...h, { market: bet.market, bet: slipBet, amount }])
+    rouletteSounds()?.chip()
   }
   placeRef.current = (bet) => place(bet)
   const undo = () => {
@@ -231,6 +260,7 @@ function RoulettePage() {
     if (!step) return
     setHistory((h) => h.slice(0, -1))
     changeRouletteStake(step.market, step.bet, -step.amount)
+    rouletteSounds()?.chipRemoved()
   }
 
   // fiche trascinata: un clic senza spostamento sceglie solo la fiche
@@ -383,7 +413,33 @@ function RoulettePage() {
             </section>
 
             <section className="pannello pannello-ruota">
-              <header className="testata">{t('roulette_last_numbers')}</header>
+              <header className="testata">
+                {t('roulette_last_numbers')}
+                <button
+                  type="button"
+                  className="audio"
+                  onClick={() => setSoundOn(!soundOn)}
+                  aria-pressed={soundOn}
+                  aria-label={t(
+                    soundOn ? 'roulette_sound_off' : 'roulette_sound_on',
+                  )}
+                  title={t(
+                    soundOn ? 'roulette_sound_off' : 'roulette_sound_on',
+                  )}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 9h4l5-4v14l-5-4H4z" />
+                    {soundOn ? (
+                      <>
+                        <path d="M16.5 8.5a5 5 0 0 1 0 7" />
+                        <path d="M19 6a8.5 8.5 0 0 1 0 12" />
+                      </>
+                    ) : (
+                      <path d="M17 9l5 6M22 9l-5 6" />
+                    )}
+                  </svg>
+                </button>
+              </header>
               <div className={cn('scena', drawing && 'estrazione')}>
                 <div className="ruota" aria-hidden="true">
                   <RouletteWheel variant={variant} ball={ball} />
