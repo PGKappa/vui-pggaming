@@ -17,6 +17,17 @@ import {
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
+/**
+ * Separa la chiave evento "DISCIPLINA_NUMERO" della schedina. Si divide
+ * sull'ultimo "_" perché alcune discipline lo contengono già (ROULETTE_US).
+ */
+export function splitEventKey(eventKey: string): [string, string] {
+  const at = eventKey.lastIndexOf('_')
+  return at < 0
+    ? ['', eventKey]
+    : [eventKey.slice(0, at), eventKey.slice(at + 1)]
+}
+
 export type BetMode = 'SINGLE' | 'MULTIPLE' | 'SYSTEM'
 
 const getEventStatus = (event: any): 'active' | 'expired' => {
@@ -311,7 +322,7 @@ export default function BetsContextProvider(props: {
 
   // Rimuovi scommesse di un evento (eventKey = "DISCIPLINE_NUMBER")
   const removeEventBets = (eventKey: string) => {
-    const [discipline, eventNumber] = eventKey.split('_')
+    const [discipline, eventNumber] = splitEventKey(eventKey)
     setBetsContext((prev) => ({
       ...prev,
       betEntries: prev.betEntries.filter(
@@ -324,7 +335,7 @@ export default function BetsContextProvider(props: {
 
   // Toggle fixed per evento (eventKey = "DISCIPLINE_NUMBER")
   const toggleEventBetsFixed = (eventKey: string) => {
-    const [discipline, eventNumber] = eventKey.split('_')
+    const [discipline, eventNumber] = splitEventKey(eventKey)
     setBetsContext((prev) => ({
       ...prev,
       betEntries: prev.betEntries.map((betEntry) => {

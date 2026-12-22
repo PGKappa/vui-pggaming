@@ -4,7 +4,7 @@ import { Button } from '@/virtual-components/ui/button'
 import { Input } from '@/virtual-components/ui/input'
 import { Card, CardContent, CardFooter } from '@/virtual-components/ui/card'
 import { Separator } from '@/virtual-components/ui/separator'
-import { BetsContext } from '@/virtual-contexts/bets-context'
+import { BetsContext, splitEventKey } from '@/virtual-contexts/bets-context'
 import { RootContext } from '@/virtual-contexts/root-context'
 import { getBettingLimits } from '@/virtual-lib/betting-limits'
 import {
@@ -623,9 +623,8 @@ export default function BettingSlip() {
       const selections = Object.entries(groupedByEvent).map(
         ([eventKey, entries]) => {
           // Estrai eventId dalla chiave (DISCIPLINE_NUMBER)
-          const eventId = eventKey.includes('_')
-            ? eventKey.split('_')[1]
-            : eventKey
+          // (sull'ultimo "_": ROULETTE_US contiene già un "_")
+          const eventId = splitEventKey(eventKey)[1]
 
           // Raggruppa per market all'interno dell'evento
           const marketGroups = entries.reduce(
