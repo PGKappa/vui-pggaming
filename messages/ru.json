@@ -29,6 +29,8 @@
   "roulette_sectors": "Секторы",
   "roulette_hot": "Горячие",
   "roulette_cold": "Холодные",
+  "roulette_latecomers": "Отстающие",
+  "roulette_delay": "{{n}} вращ.",
   "roulette_last_n": "Последние {{n}} розыгрышей",
   "roulette_market_straight": "Стрейт",
   "roulette_market_zero": "Зеро",

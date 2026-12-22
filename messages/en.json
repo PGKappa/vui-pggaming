@@ -29,6 +29,8 @@
   "roulette_sectors": "Sectors",
   "roulette_hot": "Hot",
   "roulette_cold": "Cold",
+  "roulette_latecomers": "Overdue",
+  "roulette_delay": "{{n}} spins",
   "roulette_last_n": "Last {{n}} draws",
   "roulette_market_straight": "Straight",
   "roulette_market_zero": "Zero",

@@ -28,6 +28,7 @@ import {
   betFromKey,
   colorOf,
   computeStats,
+  topLatecomers,
   labelOf,
   useRouletteEvents,
   WHEEL_SECONDS,
@@ -226,12 +227,26 @@ function RoulettePage() {
     pocket: e.result!.pocket,
     id: `${e.int_pal_id}-${e.int_event_id}`,
   }))
+  // statistiche sugli ultimi giri salvati nel DB (events.stats); il giro in
+  // corso entra solo quando il cilindro si ferma. Senza il campo (backend non
+  // aggiornato) si usano gli ultimi risultati di prev_events.
+  const latestId = latest ? `${latest.int_pal_id}-${latest.int_event_id}` : ''
+  const statsPockets = events.stats
+    ? !landed && events.stats.last_id === latestId
+      ? events.stats.pockets.slice(1)
+      : events.stats.pockets
+    : visible.map((r) => r.pocket)
   // 8 caldi e 8 freddi: riempiono la colonna delle statistiche a 1080
-  const stats = computeStats(
-    visible.map((r) => r.pocket),
-    variant,
-    8,
-  )
+  const stats = computeStats(statsPockets, variant, 8)
+  // ritardatari dal DB: come sopra, il giro in corso conta da quando si ferma
+  const latecomerCounters = events.latecomers
+    ? !landed && events.latecomers.last_id === latestId
+      ? events.latecomers.previous
+      : events.latecomers.current
+    : null
+  const latecomers = latecomerCounters
+    ? topLatecomers(latecomerCounters, variant, 8)
+    : undefined
 
   let ball: WheelBall = { mode: 'idle' }
   if (latest?.result) {
@@ -331,7 +346,7 @@ function RoulettePage() {
                 {t('roulette_statistics')}
                 <small>{t('roulette_last_n', { n: stats.draws })}</small>
               </header>
-              <RouletteStats stats={stats} />
+              <RouletteStats stats={stats} latecomers={latecomers} />
             </section>
 
             <section className="pannello pannello-tavolo">

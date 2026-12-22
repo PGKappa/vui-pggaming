@@ -29,6 +29,8 @@
   "roulette_sectors": "Settori",
   "roulette_hot": "Caldi",
   "roulette_cold": "Freddi",
+  "roulette_latecomers": "Ritardatari",
+  "roulette_delay": "{{n}} giri",
   "roulette_last_n": "Ultime {{n}} estrazioni",
   "roulette_market_straight": "Pieno",
   "roulette_market_zero": "Zero",

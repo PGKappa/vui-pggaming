@@ -6,6 +6,7 @@
 import {
   colorOf,
   labelOf,
+  Latecomer,
   SECTORS,
   Share,
   TableStats,
@@ -42,7 +43,14 @@ function Bar({
   )
 }
 
-function RouletteStats({ stats }: { stats: TableStats }) {
+function RouletteStats({
+  stats,
+  latecomers,
+}: {
+  stats: TableStats
+  /** ritardatari dal DB; senza, la colonna mostra i freddi dell'intervallo */
+  latecomers?: Latecomer[]
+}) {
   const ball = (pocket: number, extra?: ReactNode) => (
     <span key={pocket} className={COLOR_CLASS[colorOf(pocket)]}>
       {labelOf(pocket)}
@@ -148,18 +156,37 @@ function RouletteStats({ stats }: { stats: TableStats }) {
             )}
           </div>
         </div>
-        <div>
-          <h3>
-            <span>
-              <span className="freddo">&#9660;</span> {t('roulette_cold')}
-            </span>
-          </h3>
-          <div className="colonna">
-            {stats.cold.map((f) =>
-              ball(f.pocket, <small key="n">{f.count}×</small>),
-            )}
+        {latecomers && latecomers.length > 0 ? (
+          <div>
+            <h3>
+              <span>
+                <span className="freddo">&#9660;</span>{' '}
+                {t('roulette_latecomers')}
+              </span>
+            </h3>
+            <div className="colonna">
+              {latecomers.map((l) =>
+                ball(
+                  l.pocket,
+                  <small key="n">{t('roulette_delay', { n: l.delay })}</small>,
+                ),
+              )}
+            </div>
           </div>
-        </div>
+        ) : (
+          <div>
+            <h3>
+              <span>
+                <span className="freddo">&#9660;</span> {t('roulette_cold')}
+              </span>
+            </h3>
+            <div className="colonna">
+              {stats.cold.map((f) =>
+                ball(f.pocket, <small key="n">{f.count}×</small>),
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   )
@@ -169,6 +196,8 @@ function RouletteStats({ stats }: { stats: TableStats }) {
 export default memo(
   RouletteStats,
   (a, b) =>
+    (a.latecomers ?? []).map((l) => `${l.pocket}:${l.delay}`).join() ===
+      (b.latecomers ?? []).map((l) => `${l.pocket}:${l.delay}`).join() &&
     a.stats.draws === b.stats.draws &&
     a.stats.hot.map((f) => `${f.pocket}:${f.count}`).join() ===
       b.stats.hot.map((f) => `${f.pocket}:${f.count}`).join() &&

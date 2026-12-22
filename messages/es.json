@@ -29,6 +29,8 @@
   "roulette_sectors": "Sectores",
   "roulette_hot": "Calientes",
   "roulette_cold": "Fríos",
+  "roulette_latecomers": "Atrasados",
+  "roulette_delay": "{{n}} tiradas",
   "roulette_last_n": "Últimas {{n}} tiradas",
   "roulette_market_straight": "Pleno",
   "roulette_market_zero": "Cero",

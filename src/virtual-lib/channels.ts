@@ -101,6 +101,31 @@ export type RouletteChannel = {
     is_void?: boolean
     result?: { pocket: number; label: string; color: 'red' | 'black' | 'green' }
   }[]
+  /** ultimi risultati salvati nel DB, per le statistiche (dal più recente) */
+  stats?: {
+    draws: number
+    /** `pal-evento` del giro più recente in `pockets` */
+    last_id: string | null
+    pockets: number[]
+  }
+  /** ritardatari salvati nel DB (tabella latecomers), aggiornati a ogni giro */
+  latecomers?: {
+    /** `pal-evento` dell'ultima estrazione contata in `current` */
+    last_id: string | null
+    current: LatecomerCounters | null
+    /** contatori prima di `last_id`, finché il cilindro non si ferma */
+    previous: LatecomerCounters | null
+  } | null
+}
+
+export type LatecomerCounters = {
+  draws: number
+  /** per casella (indice = casella, 37 = "00"): giri dall'ultima uscita */
+  delays: number[]
+  /** per casella: uscite totali */
+  counts: number[]
+  /** chances semplici, dozzine e colonne: giri dall'ultima uscita */
+  chances: Record<string, number>
 }
 
 // Canali roulette restituiti da cashier_init: game_id "roulette37" (europea,

@@ -5,7 +5,7 @@
 // pg-roulette, da cui viene anche la grafica (skin /mobile/).
 
 import { useEffect, useState } from 'react'
-import { RouletteChannel, RouletteVariant } from './channels'
+import { LatecomerCounters, RouletteChannel, RouletteVariant } from './channels'
 import { getOperatorFromUrl, PGVIRTUAL_API_URL } from './utils'
 
 export const DOUBLE_ZERO = 37
@@ -222,6 +222,20 @@ export type TableStats = {
   counts: Map<number, number>
 }
 
+export type Latecomer = { pocket: number; delay: number }
+
+/** Caselle assenti da più giri, dai contatori salvati nel DB. */
+export function topLatecomers(
+  counters: LatecomerCounters,
+  variant: RouletteVariant,
+  count: number,
+): Latecomer[] {
+  return pocketsOf(variant)
+    .map((pocket) => ({ pocket, delay: counters.delays[pocket] ?? 0 }))
+    .sort((a, b) => b.delay - a.delay || a.pocket - b.pocket)
+    .slice(0, count)
+}
+
 /** Statistiche del tavolo, come computeStats di pg-roulette; `results` dal più recente. */
 export function computeStats(
   results: number[],
@@ -337,7 +351,7 @@ const MAX_REFRESH_MS = 60000
 
 export type RouletteEvents = Pick<
   RouletteChannel,
-  'next_events' | 'prev_events'
+  'next_events' | 'prev_events' | 'stats' | 'latecomers'
 > & {
   /** istante (ms) a cui si riferiscono i campi `since` */
   fetchedAt: number
@@ -438,6 +452,8 @@ export function useRouletteEvents(
                 channelId,
                 next_events: found.next_events ?? [],
                 prev_events: found.prev_events ?? [],
+                stats: found.stats,
+                latecomers: found.latecomers,
                 fetchedAt: Date.now(),
               })
             }
@@ -469,6 +485,8 @@ export function useRouletteEvents(
   return {
     next_events: channel.next_events,
     prev_events: channel.prev_events,
+    stats: channel.stats,
+    latecomers: channel.latecomers,
     fetchedAt: initialFetchedAt,
   }
 }

@@ -29,6 +29,8 @@
   "roulette_sectors": "区域",
   "roulette_hot": "热号",
   "roulette_cold": "冷号",
+  "roulette_latecomers": "遗漏号码",
+  "roulette_delay": "{{n}} 期",
   "roulette_last_n": "最近 {{n}} 次开奖",
   "roulette_market_straight": "直注",
   "roulette_market_zero": "零",
