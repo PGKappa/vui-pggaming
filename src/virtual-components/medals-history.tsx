@@ -22,7 +22,7 @@ export default function MedalsHistory(props: { history: number[] }) {
         return (
           <div
             key={idx}
-            className="flex h-6 w-6 items-center justify-center text-[18px] font-medium text-current"
+            className="flex h-6 w-6 items-center justify-center text-[1.125rem] font-medium text-current"
           >
             X
           </div>
@@ -31,7 +31,7 @@ export default function MedalsHistory(props: { history: number[] }) {
 
     return (
       // immagine 39x49: il cerchio della coccarda è centrato al 34% dell'altezza
-      <div key={idx} className="relative h-[30px] w-6 shrink-0">
+      <div key={idx} className="relative h-[1.875rem] w-6 shrink-0">
         <Image
           src={imageSrc}
           alt={alt}
@@ -39,7 +39,7 @@ export default function MedalsHistory(props: { history: number[] }) {
           height={49}
           className="h-full w-full"
         />
-        <span className="absolute inset-x-0 top-0 flex h-[22px] items-center justify-center text-[13px] font-bold leading-none text-black">
+        <span className="absolute inset-x-0 top-0 flex h-[1.375rem] items-center justify-center text-[0.8125rem] font-bold leading-none text-black">
           {position}
         </span>
       </div>

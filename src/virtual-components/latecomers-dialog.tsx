@@ -109,7 +109,7 @@ export default function LatecomersDialog({
                       {/* sempre su una riga, in ordine come su desktop; su
                           telefono la cella è divisa in 3 parti uguali, così
                           le pettorine sono equidistanti e allineate tra le righe */}
-                      <div className="grid grid-cols-3 justify-items-center sm:ml-[15px] sm:flex sm:flex-nowrap sm:justify-start sm:gap-4">
+                      <div className="grid grid-cols-3 justify-items-center sm:ml-[0.9375rem] sm:flex sm:flex-nowrap sm:justify-start sm:gap-4">
                         {formatRacers(item.racers)}
                       </div>
                     </TableCell>

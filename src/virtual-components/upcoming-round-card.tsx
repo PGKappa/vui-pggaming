@@ -55,13 +55,13 @@ export default function UpcomingRoundCard(props: {
           <TableHeader className="bg-secondary">
             <TableRow className="border-0 transition-none hover:bg-secondary">
               <TableHead className="h-8 w-auto" />
-              <TableHead className="h-8 w-[60px] text-center text-xs font-bold text-secondary-foreground sm:w-[18%]">
+              <TableHead className="h-8 w-[3.75rem] text-center text-xs font-bold text-secondary-foreground sm:w-[18%]">
                 1
               </TableHead>
-              <TableHead className="h-8 w-[60px] text-center text-xs font-bold text-secondary-foreground sm:w-[18%]">
+              <TableHead className="h-8 w-[3.75rem] text-center text-xs font-bold text-secondary-foreground sm:w-[18%]">
                 X
               </TableHead>
-              <TableHead className="h-8 w-[60px] text-center text-xs font-bold text-secondary-foreground sm:w-[18%]">
+              <TableHead className="h-8 w-[3.75rem] text-center text-xs font-bold text-secondary-foreground sm:w-[18%]">
                 2
               </TableHead>
               <TableHead className="h-8 w-11 sm:w-14" />
@@ -115,7 +115,7 @@ export default function UpcomingRoundCard(props: {
                       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                         <Badge
                           variant="secondary"
-                          className="flex w-14 shrink-0 flex-col items-center rounded-sm px-1 py-0.5 text-[11px] leading-tight"
+                          className="flex w-14 shrink-0 flex-col items-center rounded-sm px-1 py-0.5 text-[0.6875rem] leading-tight"
                         >
                           <span>{dayLabel}</span>
                           <span className="tabular-nums">{formattedDate}</span>
@@ -130,7 +130,7 @@ export default function UpcomingRoundCard(props: {
                       marketOptions.map((option, i) => (
                         <TableCell key={i} className="px-1 py-2 sm:px-2">
                           <BetEntryToggle
-                            className="mx-auto h-10 w-full max-w-[120px] px-0 text-[15px] font-semibold tabular-nums sm:text-[16px]"
+                            className="mx-auto h-10 w-full max-w-[7.5rem] px-0 text-[0.9375rem] font-semibold tabular-nums sm:text-[1rem]"
                             marketName={mainMarket.name}
                             bet={{
                               event: {

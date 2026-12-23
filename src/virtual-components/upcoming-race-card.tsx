@@ -408,18 +408,18 @@ export default function UpcomingRaceCard({
 
   // mobile: solo partenti + quote, senza performance e storico
   const baseColumns = isCompact
-    ? '52px 1px'
+    ? '3.25rem 1px'
     : isTablet
-      ? 'minmax(140px, 1.2fr) 1px minmax(100px, 0.8fr) 1px minmax(170px, 1.1fr) 1px'
-      : 'minmax(170px, 1.3fr) 1px minmax(150px, 1fr) 1px minmax(180px, 1.2fr) 1px'
+      ? 'minmax(8.75rem, 1.2fr) 1px minmax(6.25rem, 0.8fr) 1px minmax(10.625rem, 1.1fr) 1px'
+      : 'minmax(10.625rem, 1.3fr) 1px minmax(9.375rem, 1fr) 1px minmax(11.25rem, 1.2fr) 1px'
   // mobile: niente nomi, resta solo la pettorina col numero del partente
   const hideRacerNames = isCompact
   const gridTemplateColumns = isCompact
     ? activeTab === 'main'
       ? `${baseColumns} 1fr 1px 1fr 1px 1fr`
       : activeTab === 'couples'
-        ? '52px 1px repeat(2, minmax(0, 0.95fr)) 1px minmax(0, 1.2fr)'
-        : '52px 1px repeat(3, minmax(0, 0.9667fr)) 1px minmax(0, 1.2fr)'
+        ? '3.25rem 1px repeat(2, minmax(0, 0.95fr)) 1px minmax(0, 1.2fr)'
+        : '3.25rem 1px repeat(3, minmax(0, 0.9667fr)) 1px minmax(0, 1.2fr)'
     : activeTab === 'main'
       ? `${baseColumns} 1fr 1px 1fr 1px 1fr`
       : activeTab === 'couples'
@@ -432,7 +432,7 @@ export default function UpcomingRaceCard({
   const renderTableHeader = () => {
     return (
       <div
-        className="grid h-11 items-center bg-card-header text-[13px] uppercase tracking-wide text-card-header-foreground"
+        className="grid h-11 items-center bg-card-header text-[0.8125rem] uppercase tracking-wide text-card-header-foreground"
         style={{
           gridTemplateColumns: gridTemplateColumns,
         }}
@@ -530,7 +530,7 @@ export default function UpcomingRaceCard({
                 track: `${t('track')} ${trackSize}`,
               }}
               variant="racecard"
-              className="h-11 w-full max-w-[110px] text-[16px] font-semibold tabular-nums"
+              className="h-11 w-full max-w-[6.875rem] text-[1rem] font-semibold tabular-nums"
             />
           </div>
           <div className="h-full bg-border" />
@@ -556,7 +556,7 @@ export default function UpcomingRaceCard({
                 track: `${t('track')} ${trackSize}`,
               }}
               variant="racecard"
-              className="h-11 w-full max-w-[110px] text-[16px] font-semibold tabular-nums"
+              className="h-11 w-full max-w-[6.875rem] text-[1rem] font-semibold tabular-nums"
             />
           </div>
 
@@ -583,7 +583,7 @@ export default function UpcomingRaceCard({
                 track: `${t('track')} ${trackSize}`,
               }}
               variant="racecard"
-              className="h-11 w-full max-w-[110px] text-[16px] font-semibold tabular-nums"
+              className="h-11 w-full max-w-[6.875rem] text-[1rem] font-semibold tabular-nums"
             />
           </div>
         </>
@@ -604,26 +604,26 @@ export default function UpcomingRaceCard({
               pressed={position1Selection.includes(racer.number)}
               onPressedChange={() => togglePosition1Selection(racer.number)}
               onClick={(e) => e.stopPropagation()}
-              className={`h-11 w-[40%] max-w-[90px] shrink-0 text-sm font-semibold ${
+              className={`h-11 w-[40%] max-w-[5.625rem] shrink-0 text-sm font-semibold ${
                 position1Selection.includes(racer.number)
                   ? 'bg-bet text-bet-foreground'
                   : ''
               }`}
             >
-              <span className="text-[17px]">1°</span>
+              <span className="text-[1.0625rem]">1°</span>
             </Toggle>
             <span className="flex-1" />
             <Toggle
               pressed={position2Selection.includes(racer.number)}
               onPressedChange={() => togglePosition2Selection(racer.number)}
               onClick={(e) => e.stopPropagation()}
-              className={`h-11 w-[40%] max-w-[90px] shrink-0 text-sm font-semibold ${
+              className={`h-11 w-[40%] max-w-[5.625rem] shrink-0 text-sm font-semibold ${
                 position2Selection.includes(racer.number)
                   ? 'bg-bet text-bet-foreground'
                   : ''
               }`}
             >
-              <span className="text-[17px]">2°</span>
+              <span className="text-[1.0625rem]">2°</span>
             </Toggle>
             <span className="flex-[2]" />
           </div>
@@ -642,19 +642,19 @@ export default function UpcomingRaceCard({
                   pressed={fixedSelection.includes(racer.number)}
                   onPressedChange={() => toggleFixedSelection(racer.number)}
                   onClick={(e) => e.stopPropagation()}
-                  className={`h-11 w-[30%] min-w-0 max-w-[44px] shrink-0 px-0 text-sm font-semibold ${
+                  className={`h-11 w-[30%] min-w-0 max-w-[2.75rem] shrink-0 px-0 text-sm font-semibold ${
                     fixedSelection.includes(racer.number)
                       ? 'bg-bet text-bet-foreground'
                       : ''
                   }`}
                 >
-                  <span className="text-[17px]">F</span>
+                  <span className="text-[1.0625rem]">F</span>
                 </Toggle>
                 <Toggle
                   pressed={disorderSelection.includes(racer.number)}
                   onPressedChange={() => toggleDisorderSelection(racer.number)}
                   onClick={(e) => e.stopPropagation()}
-                  className={`h-11 w-full min-w-0 max-w-[90px] text-sm font-semibold ${
+                  className={`h-11 w-full min-w-0 max-w-[5.625rem] text-sm font-semibold ${
                     disorderSelection.includes(racer.number)
                       ? 'bg-bet text-bet-foreground'
                       : ''
@@ -684,37 +684,37 @@ export default function UpcomingRaceCard({
               pressed={position1Selection.includes(racer.number)}
               onPressedChange={() => togglePosition1Selection(racer.number)}
               onClick={(e) => e.stopPropagation()}
-              className={`h-11 w-full max-w-[90px] text-sm font-semibold xl:w-[90px] ${
+              className={`h-11 w-full max-w-[5.625rem] text-sm font-semibold xl:w-[5.625rem] ${
                 position1Selection.includes(racer.number)
                   ? 'bg-bet text-bet-foreground'
                   : ''
               }`}
             >
-              <span className="text-[17px]">1°</span>
+              <span className="text-[1.0625rem]">1°</span>
             </Toggle>
             <Toggle
               pressed={position2Selection.includes(racer.number)}
               onPressedChange={() => togglePosition2Selection(racer.number)}
               onClick={(e) => e.stopPropagation()}
-              className={`h-11 w-full max-w-[90px] text-sm font-semibold xl:w-[90px] ${
+              className={`h-11 w-full max-w-[5.625rem] text-sm font-semibold xl:w-[5.625rem] ${
                 position2Selection.includes(racer.number)
                   ? 'bg-bet text-bet-foreground'
                   : ''
               }`}
             >
-              <span className="text-[17px]">2°</span>
+              <span className="text-[1.0625rem]">2°</span>
             </Toggle>
             <Toggle
               pressed={position3Selection.includes(racer.number)}
               onPressedChange={() => togglePosition3Selection(racer.number)}
               onClick={(e) => e.stopPropagation()}
-              className={`h-11 w-full max-w-[90px] text-sm font-semibold xl:w-[90px] ${
+              className={`h-11 w-full max-w-[5.625rem] text-sm font-semibold xl:w-[5.625rem] ${
                 position3Selection.includes(racer.number)
                   ? 'bg-bet text-bet-foreground'
                   : ''
               }`}
             >
-              <span className="text-[17px]">3°</span>
+              <span className="text-[1.0625rem]">3°</span>
             </Toggle>
           </div>
 
@@ -732,19 +732,19 @@ export default function UpcomingRaceCard({
                   pressed={fixedSelection.includes(racer.number)}
                   onPressedChange={() => toggleFixedSelection(racer.number)}
                   onClick={(e) => e.stopPropagation()}
-                  className={`h-11 w-[30%] min-w-0 max-w-[44px] shrink-0 px-0 text-sm font-semibold ${
+                  className={`h-11 w-[30%] min-w-0 max-w-[2.75rem] shrink-0 px-0 text-sm font-semibold ${
                     fixedSelection.includes(racer.number)
                       ? 'bg-bet text-bet-foreground'
                       : ''
                   }`}
                 >
-                  <span className="text-[17px]">F</span>
+                  <span className="text-[1.0625rem]">F</span>
                 </Toggle>
                 <Toggle
                   pressed={disorderSelection.includes(racer.number)}
                   onPressedChange={() => toggleDisorderSelection(racer.number)}
                   onClick={(e) => e.stopPropagation()}
-                  className={`h-11 w-full min-w-0 max-w-[90px] text-sm font-semibold ${
+                  className={`h-11 w-full min-w-0 max-w-[5.625rem] text-sm font-semibold ${
                     disorderSelection.includes(racer.number)
                       ? 'bg-bet text-bet-foreground'
                       : ''
@@ -798,7 +798,7 @@ export default function UpcomingRaceCard({
                     track: `${t('track')} ${trackSize}`,
                   }}
                   variant="matchcard"
-                  className="h-11 w-full text-[16px] [&>span:first-child]:text-[14px]"
+                  className="h-11 w-full text-[1rem] [&>span:first-child]:text-[0.875rem]"
                 />
               </div>
 
@@ -820,7 +820,7 @@ export default function UpcomingRaceCard({
                     track: `${t('track')} ${trackSize}`,
                   }}
                   variant="matchcard"
-                  className="h-11 w-full text-[16px] [&>span:first-child]:text-[14px]"
+                  className="h-11 w-full text-[1rem] [&>span:first-child]:text-[0.875rem]"
                 />
               </div>
             </div>
@@ -855,7 +855,7 @@ export default function UpcomingRaceCard({
                     track: `${t('track')} ${trackSize}`,
                   }}
                   variant="matchcard"
-                  className="h-11 w-full text-[16px] [&>span:first-child]:text-[14px]"
+                  className="h-11 w-full text-[1rem] [&>span:first-child]:text-[0.875rem]"
                 />
               </div>
 
@@ -879,7 +879,7 @@ export default function UpcomingRaceCard({
                     track: `${t('track')} ${trackSize}`,
                   }}
                   variant="matchcard"
-                  className="h-11 w-full text-[16px] [&>span:first-child]:text-[14px]"
+                  className="h-11 w-full text-[1rem] [&>span:first-child]:text-[0.875rem]"
                 />
               </div>
             </div>
@@ -898,7 +898,7 @@ export default function UpcomingRaceCard({
             {Object.entries(tabConfig).map(([key, config]) => (
               <Button
                 key={key}
-                className={`h-10 min-w-0 rounded-sm px-2 text-[14px] font-normal uppercase shadow-none sm:min-w-[120px] sm:px-4 ${
+                className={`h-10 min-w-0 rounded-sm px-2 text-[0.875rem] font-normal uppercase shadow-none sm:min-w-[7.5rem] sm:px-4 ${
                   activeTab === key
                     ? 'bg-white text-card-header hover:bg-white hover:opacity-85'
                     : 'border-0 bg-secondary text-secondary-foreground hover:bg-secondary hover:opacity-85'
@@ -915,14 +915,14 @@ export default function UpcomingRaceCard({
             <span className="text-md font-semibold uppercase opacity-75">
               ID
             </span>
-            {/* "ID" e numero a 16px */}
+            {/* "ID" e numero a 1rem */}
             <span className="text-md tabular-nums">{race.id}</span>
           </div>
         </CardHeader>
 
         <CardContent>
           <div className="overflow-x-auto">
-            <div className={isCompact ? undefined : 'xl:min-w-[800px]'}>
+            <div className={isCompact ? undefined : 'xl:min-w-[50rem]'}>
               {renderTableHeader()}
 
               <div>
@@ -932,7 +932,7 @@ export default function UpcomingRaceCard({
                   raceInfo.racers.map((racer) => (
                     <div
                       key={racer.number}
-                      className="grid min-h-[56px] items-stretch border-b border-border text-md transition-colors hover:bg-muted/60"
+                      className="grid min-h-[3.5rem] items-stretch border-b border-border text-md transition-colors hover:bg-muted/60"
                       style={{
                         gridTemplateColumns: gridTemplateColumns,
                       }}
@@ -955,7 +955,7 @@ export default function UpcomingRaceCard({
                           </div>
                           {!hideRacerNames && (
                             <div className="min-w-0">
-                              <div className="truncate text-[15px] font-semibold">
+                              <div className="truncate text-[0.9375rem] font-semibold">
                                 {racer.name}
                               </div>
                             </div>
@@ -969,8 +969,8 @@ export default function UpcomingRaceCard({
                         <>
                           {/* Performance */}
                           <div className="flex items-center justify-center px-3 py-2 xl:px-4">
-                            <div className="flex w-full max-w-[180px] flex-col items-center gap-1">
-                              <span className="text-[13px] font-semibold tabular-nums">
+                            <div className="flex w-full max-w-[11.25rem] flex-col items-center gap-1">
+                              <span className="text-[0.8125rem] font-semibold tabular-nums">
                                 {racer.performance}%
                               </span>
                               <Progress

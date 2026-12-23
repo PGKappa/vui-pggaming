@@ -414,15 +414,15 @@ export default function BetCombinationsTable({
             </Button>
           </div>
 
-          <div className="flex h-9 min-w-[48px] shrink-0 items-center justify-center rounded bg-accent-foreground px-3 text-accent sm:h-8">
+          <div className="flex h-9 min-w-[3rem] shrink-0 items-center justify-center rounded bg-accent-foreground px-3 text-accent sm:h-8">
             <span className="text-xs font-bold">{combinations.length}</span>
           </div>
         </div>
       </CardHeader>
       <CardContent className="bg-muted-g p-2">
-        {/* 12 colonne fisse solo da lg: sotto, colonne larghe almeno 76px
+        {/* 12 colonne fisse solo da lg: sotto, colonne larghe almeno 4.75rem
             (es. "1-2-3" e "147.40" su una riga ciascuno, tasti da dito) */}
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(76px,1fr))] gap-2 lg:grid-cols-12">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] gap-2 lg:grid-cols-12">
           {combinations.map((bet) => (
             <BetEntryToggle
               key={bet.option.outcome}
@@ -431,12 +431,12 @@ export default function BetCombinationsTable({
               // solo la combinazione (es. 1-2), senza il testo "ordine libero"
               label={bet.option.outcome?.split(' ')[0]}
               variant="racecombination"
-              className={`w-18 h-[52px] justify-center max-lg:h-14 max-lg:w-full max-lg:min-w-0 max-lg:whitespace-nowrap max-lg:px-1 max-lg:py-1.5 max-lg:tabular-nums ${
+              className={`w-18 h-[3.25rem] justify-center max-lg:h-14 max-lg:w-full max-lg:min-w-0 max-lg:whitespace-nowrap max-lg:px-1 max-lg:py-1.5 max-lg:tabular-nums ${
                 // quote "in ordine" (accoppiata/trio) più piccole, con
                 // combinazione e quota più vicine
                 marketType === 'exacta' || marketType === 'trifecta'
-                  ? 'gap-2 text-[14px] leading-none'
-                  : 'gap-1 text-[16px] leading-tight'
+                  ? 'gap-2 text-[0.875rem] leading-none'
+                  : 'gap-1 text-[1rem] leading-tight'
               }`}
             />
           ))}

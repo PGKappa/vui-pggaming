@@ -31,7 +31,7 @@ function whenIdle(task: () => void) {
 export const BettingSlip = dynamic(loadBettingSlip, {
   ssr: false,
   loading: () => (
-    <div className="h-full min-h-[300px] w-full animate-pulse rounded-sm bg-card shadow-sm" />
+    <div className="h-full min-h-[18.75rem] w-full animate-pulse rounded-sm bg-card shadow-sm" />
   ),
 })
 

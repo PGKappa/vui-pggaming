@@ -583,12 +583,12 @@ export default function TicketDetailsDialog({
           // come l'admin: non si chiude cliccando fuori né con Esc
           onInteractOutside={(e) => e.preventDefault()}
           onEscapeKeyDown={(e) => e.preventDefault()}
-          className="fixed left-1/2 top-1/2 z-50 w-[600px] max-w-[calc(100vw-16px)] -translate-x-1/2 -translate-y-1/2 overflow-hidden focus:outline-none"
+          className="fixed left-1/2 top-1/2 z-50 w-[37.5rem] max-w-[calc(100vw-1rem)] -translate-x-1/2 -translate-y-1/2 overflow-hidden focus:outline-none"
           style={{
             padding: 0,
             background: COLORS.primary,
             borderRadius: '1px',
-            boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
+            boxShadow: '0 0.5rem 2rem rgba(0,0,0,0.5)',
             fontFamily: ADMIN_FONT,
             fontSize: 14,
             lineHeight: 1.5715,
@@ -600,13 +600,13 @@ export default function TicketDetailsDialog({
               position: 'relative',
               display: 'flex',
               flexDirection: 'column',
-              maxHeight: sp('calc(100vh - 80px)', 'calc(100dvh - 24px)'),
+              maxHeight: sp('calc(100vh - 5rem)', 'calc(100dvh - 1.5rem)'),
             }}
           >
             {/* HEADER */}
             <div
               style={{
-                padding: sp('18px 20px', '10px 16px'),
+                padding: sp('1.125rem 1.25rem', '0.625rem 1rem'),
                 textAlign: 'center',
                 background: COLORS.primary,
                 flexShrink: 0,
@@ -630,7 +630,7 @@ export default function TicketDetailsDialog({
                 style={{
                   display: 'flex',
                   justifyContent: 'center',
-                  padding: '64px 0',
+                  padding: '4rem 0',
                   background: COLORS.secondary,
                 }}
               >
@@ -641,7 +641,7 @@ export default function TicketDetailsDialog({
             {!loading && error && (
               <div
                 style={{
-                  padding: '48px 24px',
+                  padding: '3rem 1.5rem',
                   textAlign: 'center',
                   background: COLORS.secondary,
                   color: COLORS.textMuted,
@@ -663,7 +663,7 @@ export default function TicketDetailsDialog({
                   background: COLORS.secondary,
                 }}
               >
-                <div style={{ padding: sp('0 20px', '0 16px') }}>
+                <div style={{ padding: sp('0 1.25rem', '0 1rem') }}>
                   {/* CODICE + STATO */}
                   <div
                     style={{
@@ -684,14 +684,14 @@ export default function TicketDetailsDialog({
                         alignItems: 'center',
                         gap: 8,
                         borderRadius: 1,
-                        padding: sp('10px 18px', '5px 12px'),
+                        padding: sp('0.625rem 1.125rem', '0.3125rem 0.75rem'),
                         fontSize: sp(14, 12),
                         fontWeight: 700,
                         textTransform: 'uppercase',
                         letterSpacing: 1,
                         color: '#fff',
                         background: `${status.color}33`,
-                        border: `2px solid ${status.color}`,
+                        border: `0.125rem solid ${status.color}`,
                       }}
                     >
                       {status.label}
@@ -713,7 +713,7 @@ export default function TicketDetailsDialog({
                       display: 'flex',
                       alignItems: 'flex-end',
                       justifyContent: 'space-between',
-                      padding: sp('14px 0', '6px 0'),
+                      padding: sp('0.875rem 0', '0.375rem 0'),
                     }}
                   >
                     <div>
@@ -778,7 +778,7 @@ export default function TicketDetailsDialog({
                   {/* TIPO */}
                   <div
                     style={{
-                      padding: sp('13px 0', '6px 0'),
+                      padding: sp('0.8125rem 0', '0.375rem 0'),
                       textAlign: 'center',
                     }}
                   >
@@ -817,7 +817,7 @@ export default function TicketDetailsDialog({
                         style={{
                           marginBottom: sp(30, 10),
                           borderRadius: 1,
-                          padding: sp('14px 16px', '8px 12px'),
+                          padding: sp('0.875rem 1rem', '0.5rem 0.75rem'),
                           background: COLORS.third,
                         }}
                       >
@@ -899,7 +899,7 @@ export default function TicketDetailsDialog({
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'space-between',
-                              padding: sp('11px 0', '6px 0'),
+                              padding: sp('0.6875rem 0', '0.375rem 0'),
                               borderTop:
                                 mIdx === 0
                                   ? undefined
@@ -957,7 +957,7 @@ export default function TicketDetailsDialog({
                   {/* COMBINAZIONI (sistemi) */}
                   {isSystemTicket && (
                     <>
-                      <hr style={hr(sp('0 0 16px', '0 0 6px'))} />
+                      <hr style={hr(sp('0 0 1rem', '0 0 0.375rem'))} />
 
                       <div
                         style={{
@@ -985,7 +985,7 @@ export default function TicketDetailsDialog({
                               gIdx === 0
                                 ? 'none'
                                 : `1px solid ${COLORS.divider}`,
-                            padding: sp('8px 0', '5px 0'),
+                            padding: sp('0.5rem 0', '0.3125rem 0'),
                           }}
                         >
                           <div
@@ -1028,7 +1028,7 @@ export default function TicketDetailsDialog({
                           alignItems: 'baseline',
                           gap: 8,
                           borderTop: `1px solid ${COLORS.divider}`,
-                          padding: sp('9px 0 20px', '6px 0 10px'),
+                          padding: sp('0.5625rem 0 1.25rem', '0.375rem 0 0.625rem'),
                           height: sp<number | 'auto'>(55, 'auto'),
                           position: 'relative',
                         }}
@@ -1070,7 +1070,7 @@ export default function TicketDetailsDialog({
                   position: 'relative',
                   flexShrink: 0,
                   background: COLORS.primary,
-                  padding: sp('20px 20px 16px', '10px 16px'),
+                  padding: sp('1.25rem 1.25rem 1rem', '0.625rem 1rem'),
                 }}
               >
                 <div

@@ -51,7 +51,7 @@ export default function MatchEndBadge({
         {t('end_play')}
       </span>
       <Separator orientation="vertical" className="h-4 bg-white/40" />
-      <span className="min-w-[44px] text-md font-bold tabular-nums">
+      <span className="min-w-[2.75rem] text-md font-bold tabular-nums">
         {timeToNextRound}
       </span>
     </Badge>

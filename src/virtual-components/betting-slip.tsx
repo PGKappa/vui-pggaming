@@ -1094,12 +1094,12 @@ export default function BettingSlip() {
       className="grid h-full min-h-0 w-full flex-1 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden rounded-none bg-card font-inter text-betSlip-foreground shadow-sm"
       data-testid="betting-slip"
     >
-      {/* INTESTAZIONE: barra 52px + tab 41px */}
+      {/* INTESTAZIONE: barra 3.25rem + tab 2.5625rem */}
       <div className="grid grid-cols-2 text-center">
-        <div className="col-span-2 grid h-[52px] w-full grid-cols-2 items-center bg-card-header text-card-header-foreground">
+        <div className="col-span-2 grid h-[3.25rem] w-full grid-cols-2 items-center bg-card-header text-card-header-foreground">
           {/* SCHEDINA (n) + cestino che svuota la schedina, come in cassa */}
           <div className="relative flex h-full items-center justify-center">
-            <span className="text-[14px] font-semibold">
+            <span className="text-[0.875rem] font-semibold">
               {t('bet_slip').toUpperCase()} ({betEntries.length})
             </span>
             <Button
@@ -1115,11 +1115,11 @@ export default function BettingSlip() {
                 alt="Bin"
                 width={40}
                 height={20}
-                className="h-[17px] w-6 object-contain brightness-0 invert"
+                className="h-[1.0625rem] w-6 object-contain brightness-0 invert"
               />
             </Button>
           </div>
-          <div className="flex h-full items-center justify-center border-l border-white/15 [&_button]:h-[52px] [&_button]:w-full [&_button]:rounded-none [&_button]:bg-white/[0.06] [&_button]:px-4 [&_button]:py-0 [&_button]:text-[14px] [&_button]:font-semibold [&_button]:uppercase [&_button]:text-card-header-foreground/85 hover:[&_button]:bg-white/[0.12] hover:[&_button]:text-card-header-foreground">
+          <div className="flex h-full items-center justify-center border-l border-white/15 [&_button]:h-[3.25rem] [&_button]:w-full [&_button]:rounded-none [&_button]:bg-white/[0.06] [&_button]:px-4 [&_button]:py-0 [&_button]:text-[0.875rem] [&_button]:font-semibold [&_button]:uppercase [&_button]:text-card-header-foreground/85 hover:[&_button]:bg-white/[0.12] hover:[&_button]:text-card-header-foreground">
             {/* apre la pagina Lista ticket (come la cassa), mantenendo i
                 parametri dell'URL (init_code, skin, operator...) */}
             <button
@@ -1133,7 +1133,7 @@ export default function BettingSlip() {
           </div>
         </div>
 
-        <div className="col-span-2 flex h-[41px] w-full flex-row bg-card-header">
+        <div className="col-span-2 flex h-[2.5625rem] w-full flex-row bg-card-header">
           <div
             className={`relative flex w-full flex-col items-center justify-center border-b-4 ${
               isMultipleTabActive ? 'border-tertiary' : 'border-white/15'
@@ -1151,7 +1151,7 @@ export default function BettingSlip() {
             }
           >
             <span
-              className={`pt-1 text-[14px] text-card-header-foreground ${
+              className={`pt-1 text-[0.875rem] text-card-header-foreground ${
                 isMultipleTabActive ? 'font-semibold' : 'font-normal opacity-60'
               }`}
             >
@@ -1176,7 +1176,7 @@ export default function BettingSlip() {
             }
           >
             <span
-              className={`pt-1 text-[14px] text-card-header-foreground ${
+              className={`pt-1 text-[0.875rem] text-card-header-foreground ${
                 isSystemTabActive ? 'font-semibold' : 'font-normal opacity-60'
               }`}
             >
@@ -1187,10 +1187,10 @@ export default function BettingSlip() {
       </div>
 
       {/* SELEZIONI */}
-      <CardContent className="min-h-[72px] w-full overflow-hidden bg-white p-2 text-betSlip-foreground">
+      <CardContent className="min-h-[4.5rem] w-full overflow-hidden bg-white p-2 text-betSlip-foreground">
         {betEntries.length === 0 ? (
           <div className="relative flex h-full min-h-0 items-start justify-center pt-2">
-            <span className="text-[15px] font-normal leading-none">
+            <span className="text-[0.9375rem] font-normal leading-none">
               {t('no_selection')}
             </span>
             <Button
@@ -1225,18 +1225,18 @@ export default function BettingSlip() {
           {effectiveMode !== 'SYSTEM' ? (
             // SINGOLA / MULTIPLA
             <>
-              <div className="h-[30px] w-full bg-card-header" />
+              <div className="h-[1.875rem] w-full bg-card-header" />
 
-              <div className="relative top-[7px] flex w-full flex-row items-center justify-between px-4 py-3">
-                <span className="text-[15px] font-semibold">
+              <div className="relative top-[0.4375rem] flex w-full flex-row items-center justify-between px-4 py-3">
+                <span className="text-[0.9375rem] font-semibold">
                   {t('total_odd').toUpperCase()}
                 </span>
-                <span className="text-[15px] font-bold tabular-nums">
+                <span className="text-[0.9375rem] font-bold tabular-nums">
                   {totalOdds.toFixed(2)}
                 </span>
               </div>
 
-              <div className="mt-[7px]" />
+              <div className="mt-[0.4375rem]" />
 
               {/* tasti importo rapido, come in cassa */}
               <div
@@ -1250,7 +1250,7 @@ export default function BettingSlip() {
                     key={`stake-${index}-${amount}`}
                     variant="outline"
                     size="sm"
-                    className="h-8 rounded-none text-[14px] tabular-nums"
+                    className="h-8 rounded-none text-[0.875rem] tabular-nums"
                     onClick={() =>
                       setGlobal(
                         (prev) => Math.round((prev + amount) * 100) / 100,
@@ -1263,7 +1263,7 @@ export default function BettingSlip() {
               </div>
 
               <div className="mt-2 flex w-full flex-row items-center justify-between px-4 py-3">
-                <span className="text-[15px] font-semibold">
+                <span className="text-[0.9375rem] font-semibold">
                   {t('amount').toUpperCase()}
                 </span>
                 <div
@@ -1275,7 +1275,7 @@ export default function BettingSlip() {
                     variant="ghost"
                     size="sm"
                     disabled={global <= 0}
-                    className="h-8 w-7 rounded-none bg-tertiary p-3 text-[19px] text-tertiary-foreground hover:bg-tertiary/90 hover:text-tertiary-foreground"
+                    className="h-8 w-7 rounded-none bg-tertiary p-3 text-[1.1875rem] text-tertiary-foreground hover:bg-tertiary/90 hover:text-tertiary-foreground"
                     onClick={() =>
                       setGlobal((prev) => stepSingleStake(prev, -1))
                     }
@@ -1287,13 +1287,13 @@ export default function BettingSlip() {
                     onValueChange={setGlobal}
                     symbol={currencySymbol}
                     invalid={singleStakeError !== null}
-                    className="h-8 w-[174px] rounded-none border-0 border-x bg-white pl-6 pr-6 text-center text-[16px] tabular-nums shadow-none focus-visible:ring-0"
-                    overlayClassName="text-[16px] tabular-nums"
+                    className="h-8 w-[10.875rem] rounded-none border-0 border-x bg-white pl-6 pr-6 text-center text-[1rem] tabular-nums shadow-none focus-visible:ring-0"
+                    overlayClassName="text-[1rem] tabular-nums"
                   />
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-8 w-7 rounded-none bg-tertiary p-3 text-[19px] text-tertiary-foreground hover:bg-tertiary/90 hover:text-tertiary-foreground"
+                    className="h-8 w-7 rounded-none bg-tertiary p-3 text-[1.1875rem] text-tertiary-foreground hover:bg-tertiary/90 hover:text-tertiary-foreground"
                     onClick={() =>
                       setGlobal((prev) => stepSingleStake(prev, 1))
                     }
@@ -1304,17 +1304,17 @@ export default function BettingSlip() {
               </div>
 
               {singleStakeError && (
-                <div className="-mt-2 w-full px-4 pb-2 text-right text-[12px] text-destructive">
+                <div className="-mt-2 w-full px-4 pb-2 text-right text-[0.75rem] text-destructive">
                   {singleStakeError}
                 </div>
               )}
 
 
-              <div className="relative top-[3px] flex w-full flex-row items-center justify-between px-4 py-3">
-                <span className="text-[17px] font-semibold">
+              <div className="relative top-[0.1875rem] flex w-full flex-row items-center justify-between px-4 py-3">
+                <span className="text-[1.0625rem] font-semibold">
                   {t('potential_win').toUpperCase()}
                 </span>
-                <span className="text-[17px] font-semibold tabular-nums">
+                <span className="text-[1.0625rem] font-semibold tabular-nums">
                   {currencySymbol}{' '}
                   {(singleStakeError ? 0 : potentialWinning).toFixed(2)}
                 </span>
@@ -1333,7 +1333,7 @@ export default function BettingSlip() {
                   value="combinations"
                   className="gap-0 border-none bg-muted"
                 >
-                  <div className="relative flex h-[34px] w-full items-center justify-between bg-card-header px-4 text-[13px] text-card-header-foreground">
+                  <div className="relative flex h-[2.125rem] w-full items-center justify-between bg-card-header px-4 text-[0.8125rem] text-card-header-foreground">
                     <span className="leading-none">
                       {t('combinations').toUpperCase()}
                     </span>
@@ -1358,15 +1358,15 @@ export default function BettingSlip() {
                   </div>
                   <AccordionContent className="pb-0">
                     {/* DIVIDI / AGGIUNGI */}
-                    <div className="-mt-px flex h-[54px] items-center border-b bg-muted px-4">
+                    <div className="-mt-px flex h-[3.375rem] items-center border-b bg-muted px-4">
                       <div className="flex w-full items-center space-x-2">
                         <Checkbox
                           id="all-groups"
                           checked={allGroupsSelected}
                           onCheckedChange={handleAllGroupsToggle}
                         />
-                        <div className="flex h-[33px] min-w-0 flex-1 items-center space-x-2">
-                          <span className="text-[12px] font-semibold">
+                        <div className="flex h-[2.0625rem] min-w-0 flex-1 items-center space-x-2">
+                          <span className="text-[0.75rem] font-semibold">
                             {t('divide').toUpperCase()}
                           </span>
                           <div className="flex min-w-0 flex-1 items-center border border-border">
@@ -1374,7 +1374,7 @@ export default function BettingSlip() {
                               variant="ghost"
                               size="sm"
                               onClick={handleDistributeStake}
-                              className="h-8 w-7 shrink-0 rounded-none bg-tertiary p-3 text-[19px] text-tertiary-foreground hover:bg-tertiary/90 hover:text-tertiary-foreground"
+                              className="h-8 w-7 shrink-0 rounded-none bg-tertiary p-3 text-[1.1875rem] text-tertiary-foreground hover:bg-tertiary/90 hover:text-tertiary-foreground"
                             >
                               <DivideIcon className="h-4 w-4" />
                             </Button>
@@ -1383,19 +1383,19 @@ export default function BettingSlip() {
                               onValueChange={setSystemDistributeStake}
                               symbol={currencySymbol}
                               wrapperClassName="relative flex min-w-0 flex-1"
-                              className="h-8 w-full min-w-0 rounded-none border-0 bg-white pl-6 pr-6 text-center text-[13px] shadow-none focus-visible:ring-0"
-                              overlayClassName="text-[13px]"
+                              className="h-8 w-full min-w-0 rounded-none border-0 bg-white pl-6 pr-6 text-center text-[0.8125rem] shadow-none focus-visible:ring-0"
+                              overlayClassName="text-[0.8125rem]"
                             />
                             <Button
                               variant="ghost"
                               size="sm"
                               onClick={handleAddStakeToAll}
-                              className="h-8 w-7 shrink-0 rounded-none bg-tertiary p-3 text-[19px] text-tertiary-foreground hover:bg-tertiary/90 hover:text-tertiary-foreground"
+                              className="h-8 w-7 shrink-0 rounded-none bg-tertiary p-3 text-[1.1875rem] text-tertiary-foreground hover:bg-tertiary/90 hover:text-tertiary-foreground"
                             >
                               <CornerDownLeft className="h-4 w-4" />
                             </Button>
                           </div>
-                          <span className="text-[12px] font-semibold">
+                          <span className="text-[0.75rem] font-semibold">
                             {t('add').toUpperCase()}
                           </span>
                         </div>
@@ -1404,7 +1404,7 @@ export default function BettingSlip() {
 
                     <Separator />
 
-                    {/* GRUPPI: righe da 59px, al massimo 3 visibili */}
+                    {/* GRUPPI: righe da 3.6875rem, al massimo 3 visibili */}
                     <ScrollArea
                       thin
                       className="overflow-hidden"
@@ -1425,7 +1425,7 @@ export default function BettingSlip() {
                               className="border-b-0 bg-white"
                             >
                               <div
-                                className={`relative flex h-[59px] items-center border-b px-4 ${
+                                className={`relative flex h-[3.6875rem] items-center border-b px-4 ${
                                   isOpen ? 'bg-muted' : 'bg-white'
                                 }`}
                               >
@@ -1443,10 +1443,10 @@ export default function BettingSlip() {
                                         )
                                       }
                                     />
-                                    <span className="pt-0.5 text-[12px] font-semibold">
+                                    <span className="pt-0.5 text-[0.75rem] font-semibold">
                                       {group.name.toUpperCase()}
                                     </span>
-                                    <span className="pt-0.5 text-[12px] font-semibold text-muted-foreground">
+                                    <span className="pt-0.5 text-[0.75rem] font-semibold text-muted-foreground">
                                       (x{group.combinations.length})
                                     </span>
                                   </div>
@@ -1467,7 +1467,7 @@ export default function BettingSlip() {
                                           variant="ghost"
                                           size="sm"
                                           disabled={group.stake <= 0}
-                                          className="h-8 w-7 rounded-none bg-tertiary p-3 text-[19px] text-tertiary-foreground hover:bg-tertiary/90 hover:text-tertiary-foreground"
+                                          className="h-8 w-7 rounded-none bg-tertiary p-3 text-[1.1875rem] text-tertiary-foreground hover:bg-tertiary/90 hover:text-tertiary-foreground"
                                           onClick={() =>
                                             updateSystemGroupStake(
                                               group.name,
@@ -1494,14 +1494,14 @@ export default function BettingSlip() {
                                         invalid={
                                           groupStakeError(group.stake) !== null
                                         }
-                                        className="h-8 w-[142px] rounded-none border-0 bg-white pl-6 pr-6 text-center text-[13px] shadow-none focus-visible:ring-0"
-                                        overlayClassName="text-[13px]"
+                                        className="h-8 w-[8.875rem] rounded-none border-0 bg-white pl-6 pr-6 text-center text-[0.8125rem] shadow-none focus-visible:ring-0"
+                                        overlayClassName="text-[0.8125rem]"
                                       />
                                       {betTemplate.showGroupStakeIncrement && (
                                         <Button
                                           variant="ghost"
                                           size="sm"
-                                          className="h-8 w-7 rounded-none bg-tertiary p-3 text-[19px] text-tertiary-foreground hover:bg-tertiary/90 hover:text-tertiary-foreground"
+                                          className="h-8 w-7 rounded-none bg-tertiary p-3 text-[1.1875rem] text-tertiary-foreground hover:bg-tertiary/90 hover:text-tertiary-foreground"
                                           onClick={() =>
                                             updateSystemGroupStake(
                                               group.name,
@@ -1538,31 +1538,31 @@ export default function BettingSlip() {
                                 </div>
                               </div>
                               {betTemplate.showGroupDetails && (
-                                <AccordionContent className="h-[55px] border-b px-4 pb-0">
+                                <AccordionContent className="h-[3.4375rem] border-b px-4 pb-0">
                                   <div className="grid h-full grid-cols-3 items-center text-center">
                                     <div>
-                                      <div className="text-[12px] font-semibold capitalize">
+                                      <div className="text-[0.75rem] font-semibold capitalize">
                                         {t('min_win')}
                                       </div>
-                                      <div className="text-[13px] font-normal tabular-nums">
+                                      <div className="text-[0.8125rem] font-normal tabular-nums">
                                         {groupWin(group).minWin.toFixed(2)}{' '}
                                         {currencySymbol}
                                       </div>
                                     </div>
                                     <div>
-                                      <div className="text-[12px] font-semibold capitalize">
+                                      <div className="text-[0.75rem] font-semibold capitalize">
                                         {t('max_win')}
                                       </div>
-                                      <div className="text-[13px] font-normal tabular-nums">
+                                      <div className="text-[0.8125rem] font-normal tabular-nums">
                                         {groupWin(group).maxWin.toFixed(2)}{' '}
                                         {currencySymbol}
                                       </div>
                                     </div>
                                     <div>
-                                      <div className="text-[12px] font-semibold">
+                                      <div className="text-[0.75rem] font-semibold">
                                         {t('total_played')}
                                       </div>
-                                      <div className="text-[13px] font-normal tabular-nums">
+                                      <div className="text-[0.8125rem] font-normal tabular-nums">
                                         {(
                                           group.stake *
                                           group.combinations.length
@@ -1584,11 +1584,11 @@ export default function BettingSlip() {
 
               <Separator />
 
-              <div className="relative top-[7px] flex w-full flex-row items-center justify-between px-4 py-3">
-                <span className="text-[15px] font-semibold">
+              <div className="relative top-[0.4375rem] flex w-full flex-row items-center justify-between px-4 py-3">
+                <span className="text-[0.9375rem] font-semibold">
                   {t('total_combinations').toUpperCase()}
                 </span>
-                <span className="text-[15px] font-semibold tabular-nums">
+                <span className="text-[0.9375rem] font-semibold tabular-nums">
                   {systemGroups.reduce(
                     (sum, g) => sum + (g.stake > 0 ? g.combinations.length : 0),
                     0,
@@ -1601,10 +1601,10 @@ export default function BettingSlip() {
                 </span>
               </div>
 
-              <div className="mt-[7px]" />
+              <div className="mt-[0.4375rem]" />
 
               <div className="mt-2 flex w-full flex-row items-center justify-between px-4 py-3">
-                <span className="text-[15px] font-semibold">
+                <span className="text-[0.9375rem] font-semibold">
                   {t('amount').toUpperCase()}
                 </span>
                 {betTemplate.editableTotalStake ? (
@@ -1621,50 +1621,50 @@ export default function BettingSlip() {
                       setSystemTotalError(null)
                     }}
                     invalid={systemTotalError !== null}
-                    className="h-8 w-[220px] rounded-none border bg-white pl-6 pr-6 text-center text-[16px] tabular-nums shadow-none focus-visible:ring-0"
-                    overlayClassName="text-[16px] tabular-nums"
+                    className="h-8 w-[13.75rem] rounded-none border bg-white pl-6 pr-6 text-center text-[1rem] tabular-nums shadow-none focus-visible:ring-0"
+                    overlayClassName="text-[1rem] tabular-nums"
                   />
                 ) : (
-                  <span className="text-[16px] font-semibold tabular-nums">
+                  <span className="text-[1rem] font-semibold tabular-nums">
                     {currencySymbol} {systemTotalPlayed.toFixed(2)}
                   </span>
                 )}
               </div>
 
               {systemStakeError && (
-                <div className="-mt-2 w-full px-4 pb-2 text-right text-[12px] text-destructive">
+                <div className="-mt-2 w-full px-4 pb-2 text-right text-[0.75rem] text-destructive">
                   {systemStakeError}
                 </div>
               )}
 
 
               {betTemplate.showMinMaxWin ? (
-                <div className="relative top-[3px] flex w-full flex-col px-4 py-3">
+                <div className="relative top-[0.1875rem] flex w-full flex-col px-4 py-3">
                   <div className="flex w-full flex-row items-center justify-between">
-                    <span className="text-[17px] font-semibold tabular-nums">
+                    <span className="text-[1.0625rem] font-semibold tabular-nums">
                       {t('min_win').toUpperCase()}
                     </span>
-                    <span className="text-[17px] font-semibold tabular-nums">
+                    <span className="text-[1.0625rem] font-semibold tabular-nums">
                       {currencySymbol}{' '}
                       {(systemStakeError ? 0 : systemMinWin).toFixed(2)}
                     </span>
                   </div>
                   <div className="flex w-full flex-row items-center justify-between">
-                    <span className="text-[17px] font-semibold tabular-nums">
+                    <span className="text-[1.0625rem] font-semibold tabular-nums">
                       {t('max_win').toUpperCase()}
                     </span>
-                    <span className="text-[17px] font-semibold tabular-nums">
+                    <span className="text-[1.0625rem] font-semibold tabular-nums">
                       {currencySymbol}{' '}
                       {(systemStakeError ? 0 : systemMaxWin).toFixed(2)}
                     </span>
                   </div>
                 </div>
               ) : (
-                <div className="relative top-[3px] flex w-full flex-row items-center justify-between px-4 py-3">
-                  <span className="text-[17px] font-semibold tabular-nums">
+                <div className="relative top-[0.1875rem] flex w-full flex-row items-center justify-between px-4 py-3">
+                  <span className="text-[1.0625rem] font-semibold tabular-nums">
                     {t('potential_win').toUpperCase()}
                   </span>
-                  <span className="text-[17px] font-semibold tabular-nums">
+                  <span className="text-[1.0625rem] font-semibold tabular-nums">
                     {currencySymbol}{' '}
                     {(systemStakeError ? 0 : systemMaxWin).toFixed(2)}
                   </span>
@@ -1680,7 +1680,7 @@ export default function BettingSlip() {
               variant="betNow"
               disabled={betEntries.length === 0 || isSubmitting}
               onClick={handleSubmitTicket}
-              className="h-12 w-full rounded-none text-[14px] font-bold"
+              className="h-12 w-full rounded-none text-[0.875rem] font-bold"
             >
               {isSubmitting
                 ? t('submitting') || 'Submitting...'

@@ -45,7 +45,7 @@ export default function Leaderboard({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[100px]"></TableHead>
+                <TableHead className="w-[6.25rem]"></TableHead>
                 <TableHead></TableHead>
                 <TableHead>{t('P')}</TableHead>
                 <TableHead>{t('W')}</TableHead>

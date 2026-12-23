@@ -14,7 +14,7 @@ export default function PageSkeleton() {
   return (
     <div
       aria-busy="true"
-      className="mx-auto grid w-full max-w-[1920px] grid-cols-1 items-start gap-3 bg-columnL-background p-2 sm:p-3 lg:grid-cols-[minmax(0,1fr)_400px]"
+      className="mx-auto grid w-full max-w-[120rem] grid-cols-1 items-start gap-3 bg-columnL-background p-2 sm:p-3 lg:grid-cols-[minmax(0,1fr)_25rem]"
     >
       <div className="flex min-w-0 flex-col gap-3">
         {/* riquadro live */}
@@ -22,15 +22,15 @@ export default function PageSkeleton() {
         {/* carosello eventi */}
         <div className="flex gap-3 overflow-hidden">
           {Array.from({ length: 5 }).map((_, index) => (
-            <Block key={index} className="h-24 min-w-[160px] flex-1" />
+            <Block key={index} className="h-24 min-w-[10rem] flex-1" />
           ))}
         </div>
         {/* scheda della corsa / partita */}
-        <Block className="h-[420px]" />
+        <Block className="h-[26.25rem]" />
       </div>
 
       {/* schedina */}
-      <div className="hidden lg:block lg:h-[max(calc(100vh-84px),716px)]">
+      <div className="hidden lg:block lg:h-[max(calc(100vh-5.25rem),44.75rem)]">
         <Block className="h-full" />
       </div>
     </div>

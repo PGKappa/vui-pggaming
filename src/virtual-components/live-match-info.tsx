@@ -67,8 +67,8 @@ export default function LiveMatchInfo(
     const style = doc.createElement('style')
     style.id = 'thin-scrollbar-style'
     style.textContent = `
-      ::-webkit-scrollbar { width: 4px; height: 4px; }
-      ::-webkit-scrollbar-thumb { background: #cdd2dc; border-radius: 2px; }
+      ::-webkit-scrollbar { width: 0.25rem; height: 0.25rem; }
+      ::-webkit-scrollbar-thumb { background: #cdd2dc; border-radius: 0.125rem; }
       ::-webkit-scrollbar-thumb:hover { background: #b8bec9; }
       ::-webkit-scrollbar-track { background: transparent; }
       @supports not selector(::-webkit-scrollbar) {
@@ -290,7 +290,7 @@ export default function LiveMatchInfo(
           <div className="flex min-w-0 flex-row items-center gap-2 sm:gap-3">
             {/* badge "Live" lampeggiante: la gara nel video è in diretta */}
             <span
-              className="flex h-6 shrink-0 animate-pulse items-center gap-1 bg-red-600 px-1.5 text-[10px] font-bold uppercase leading-none tracking-wide text-white sm:h-8 sm:gap-1.5 sm:px-2.5 sm:text-xs"
+              className="flex h-6 shrink-0 animate-pulse items-center gap-1 bg-red-600 px-1.5 text-[0.625rem] font-bold uppercase leading-none tracking-wide text-white sm:h-8 sm:gap-1.5 sm:px-2.5 sm:text-xs"
               title={t('live')}
             >
               <span className="size-1.5 rounded-full bg-white sm:size-2" />
@@ -299,7 +299,7 @@ export default function LiveMatchInfo(
             {disciplineInfo.icon}
             {/* mobile: font più piccolo, circuito sempre sulla seconda riga;
                 da sm in su tutto su una riga separato da " - " */}
-            <span className="text-[10px] font-bold uppercase leading-tight sm:truncate sm:text-xs sm:tracking-wide">
+            <span className="text-[0.625rem] font-bold uppercase leading-tight sm:truncate sm:text-xs sm:tracking-wide">
               {disciplineInfo.name}
               {disciplineInfo.track && (
                 <>
@@ -334,7 +334,7 @@ export default function LiveMatchInfo(
         {(shouldShowLatecomersButton || onToggleMedia) && (
           // lg: separatore grigio a tutta altezza tra orario e tasti (come
           // quelli dell'intestazione della tabella quote), a metà del gap
-          <div className="flex w-full shrink-0 items-center justify-end gap-3 lg:relative lg:w-auto lg:min-w-0 lg:gap-1.5 2xl:gap-3 lg:self-stretch lg:pr-3 lg:before:absolute lg:before:inset-y-0 lg:before:-left-[6.5px] lg:before:w-px lg:before:bg-white/15 lg:before:content-['']">
+          <div className="flex w-full shrink-0 items-center justify-end gap-3 lg:relative lg:w-auto lg:min-w-0 lg:gap-1.5 2xl:gap-3 lg:self-stretch lg:pr-3 lg:before:absolute lg:before:inset-y-0 lg:before:-left-[0.4062rem] lg:before:w-px lg:before:bg-white/15 lg:before:content-['']">
             {/* i tre tasti riempiono la colonna: il primo parte dove inizia
                 la tabella ultimi risultati. Larghezza uguale (1fr) quando
                 c'è spazio, altrimenti ognuno almeno quanto il suo testo */}
@@ -342,7 +342,7 @@ export default function LiveMatchInfo(
               <div className="grid flex-1 grid-cols-3 gap-2 lg:min-w-0 lg:grid-cols-[repeat(3,minmax(max-content,1fr))] lg:gap-1 2xl:gap-2 min-[1800px]:gap-3">
                 <button
                   type="button"
-                  className="flex h-9 items-center justify-center rounded-sm bg-secondary px-1 text-center text-[11px] font-semibold uppercase leading-tight text-secondary-foreground transition-opacity hover:opacity-85 sm:px-2 sm:text-xs lg:whitespace-nowrap xl:px-1.5 xl:text-[10px] min-[1440px]:text-[11px] 2xl:px-2 2xl:text-xs min-[1800px]:px-3 min-[1800px]:text-sm"
+                  className="flex h-9 items-center justify-center rounded-sm bg-secondary px-1 text-center text-[0.6875rem] font-semibold uppercase leading-tight text-secondary-foreground transition-opacity hover:opacity-85 sm:px-2 sm:text-xs lg:whitespace-nowrap xl:px-1.5 xl:text-[0.625rem] min-[1440px]:text-[0.6875rem] 2xl:px-2 2xl:text-xs min-[1800px]:px-3 min-[1800px]:text-sm"
                   onClick={() => setIsLatecomersOpen(true)}
                   title={t('latecomers')}
                 >
@@ -351,7 +351,7 @@ export default function LiveMatchInfo(
 
                 <button
                   type="button"
-                  className="flex h-9 items-center justify-center rounded-sm bg-secondary px-1 text-center text-[11px] font-semibold uppercase leading-tight text-secondary-foreground transition-opacity hover:opacity-85 sm:px-2 sm:text-xs lg:whitespace-nowrap xl:px-1.5 xl:text-[10px] min-[1440px]:text-[11px] 2xl:px-2 2xl:text-xs min-[1800px]:px-3 min-[1800px]:text-sm"
+                  className="flex h-9 items-center justify-center rounded-sm bg-secondary px-1 text-center text-[0.6875rem] font-semibold uppercase leading-tight text-secondary-foreground transition-opacity hover:opacity-85 sm:px-2 sm:text-xs lg:whitespace-nowrap xl:px-1.5 xl:text-[0.625rem] min-[1440px]:text-[0.6875rem] 2xl:px-2 2xl:text-xs min-[1800px]:px-3 min-[1800px]:text-sm"
                   onClick={openSearchResults}
                   title={t('results')}
                 >
@@ -360,7 +360,7 @@ export default function LiveMatchInfo(
 
                 <button
                   type="button"
-                  className="flex h-9 items-center justify-center rounded-sm bg-secondary px-1 text-center text-[11px] font-semibold uppercase leading-tight text-secondary-foreground transition-opacity hover:opacity-85 sm:px-2 sm:text-xs lg:whitespace-nowrap xl:px-1.5 xl:text-[10px] min-[1440px]:text-[11px] 2xl:px-2 2xl:text-xs min-[1800px]:px-3 min-[1800px]:text-sm"
+                  className="flex h-9 items-center justify-center rounded-sm bg-secondary px-1 text-center text-[0.6875rem] font-semibold uppercase leading-tight text-secondary-foreground transition-opacity hover:opacity-85 sm:px-2 sm:text-xs lg:whitespace-nowrap xl:px-1.5 xl:text-[0.625rem] min-[1440px]:text-[0.6875rem] 2xl:px-2 2xl:text-xs min-[1800px]:px-3 min-[1800px]:text-sm"
                   onClick={() => setIsInfoOpen(true)}
                   title={t('game_rules')}
                 >

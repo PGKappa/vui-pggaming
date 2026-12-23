@@ -42,7 +42,7 @@ export default function Home() {
   return (
     <>
       <div
-        className={`mx-auto ${MOBILE_BAR_SPACE} grid w-full max-w-[1920px] grid-cols-1 items-start gap-3 bg-columnL-background p-2 text-columnL-foreground sm:p-3 xl:grid-cols-[minmax(0,1fr)_400px]`}
+        className={`mx-auto ${MOBILE_BAR_SPACE} grid w-full max-w-[120rem] grid-cols-1 items-start gap-3 bg-columnL-background p-2 text-columnL-foreground sm:p-3 xl:grid-cols-[minmax(0,1fr)_25rem]`}
       >
         {/* First column - contenuto principale */}
         <div className="flex min-w-0 flex-col items-center gap-3">
@@ -62,8 +62,8 @@ export default function Home() {
                   />
                 </div>
                 {/* separatore verticale esattamente a metà dello spazio
-                    (gap-3 = 12px) tra video e ultimi risultati */}
-                <div className="relative h-[380px] lg:col-span-1 lg:h-auto lg:before:absolute lg:before:inset-y-0 lg:before:-left-[6.5px] lg:before:w-px lg:before:bg-gray-300 lg:before:content-['']">
+                    (gap-3 = 0.75rem) tra video e ultimi risultati */}
+                <div className="relative h-[23.75rem] lg:col-span-1 lg:h-auto lg:before:absolute lg:before:inset-y-0 lg:before:-left-[0.4062rem] lg:before:w-px lg:before:bg-gray-300 lg:before:content-['']">
                   <div className="h-full lg:absolute lg:inset-0">
                     <PreviousResultsCard
                       results={previousResults?.[Discipline.DOGS]}
@@ -92,7 +92,7 @@ export default function Home() {
         </div>
 
         {/* Second column - Betting slip */}
-        <div className="hidden xl:block xl:h-[max(calc(100vh-84px),716px)] [@media(min-height:800px)]:xl:sticky [@media(min-height:800px)]:xl:top-3">
+        <div className="hidden xl:block xl:h-[max(calc(100vh-5.25rem),44.75rem)] [@media(min-height:800px)]:xl:sticky [@media(min-height:800px)]:xl:top-3">
           <div className="h-full">
             <DesktopBettingSlip />
           </div>

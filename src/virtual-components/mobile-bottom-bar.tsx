@@ -20,7 +20,7 @@ export const MOBILE_BAR_SPACE =
   'mb-[calc(4rem+env(safe-area-inset-bottom))] xl:mb-0'
 
 const sideItemClass =
-  'flex h-12 w-20 shrink-0 flex-col items-center justify-center gap-0.5 rounded-sm text-[10px] font-semibold uppercase leading-tight text-navbarBg-foreground/85 transition-colors active:bg-white/10'
+  'flex h-12 w-20 shrink-0 flex-col items-center justify-center gap-0.5 rounded-sm text-[0.625rem] font-semibold uppercase leading-tight text-navbarBg-foreground/85 transition-colors active:bg-white/10'
 
 /** foglio dal basso, comune a schedina e classifica: si chiude trascinandolo
  *  verso il basso (anche dal contenuto, quando è già in cima) o toccando fuori */
@@ -38,7 +38,7 @@ export function MobileSheet(props: {
         <Drawer.Overlay className="fixed inset-0 z-50 bg-black/80" />
         <Drawer.Content
           // tablet: foglio centrato e non largo quanto lo schermo
-          className="fixed inset-x-0 bottom-0 z-50 flex h-[92dvh] flex-col overflow-hidden bg-background outline-none md:mx-auto md:max-w-[600px]"
+          className="fixed inset-x-0 bottom-0 z-50 flex h-[92dvh] flex-col overflow-hidden bg-background outline-none md:mx-auto md:max-w-[37.5rem]"
         >
           <VisuallyHidden>
             <Drawer.Title>{props.title}</Drawer.Title>
@@ -82,7 +82,7 @@ export default function MobileBottomBar(props: {
   }, [count])
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 bg-navbarBg px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 shadow-[0_-2px_8px_rgba(0,0,0,0.25)] xl:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 bg-navbarBg px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 shadow-[0_-0.125rem_0.5rem_rgba(0,0,0,0.25)] xl:hidden">
       <button
         type="button"
         className={sideItemClass}

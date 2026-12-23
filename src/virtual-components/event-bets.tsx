@@ -69,7 +69,7 @@ export default function EventBets(props: {
   // Layout ricalcato sul blocco evento della betslip retail
   return (
     <li>
-      <div className="flex h-[89px] flex-col gap-0 border border-betSlip-foreground p-1">
+      <div className="flex h-[5.5625rem] flex-col gap-0 border border-betSlip-foreground p-1">
         <div className="flex flex-row justify-between">
           <div className={betMode === 'SYSTEM' ? 'visible' : 'invisible'}>
             <div className="flex flex-row items-center space-x-2 pl-1 pt-1">
@@ -77,7 +77,7 @@ export default function EventBets(props: {
                 checked={eventBets[0].fixed}
                 onCheckedChange={() => toggleEventBetsFixed(eventKey)}
               />
-              <span className="text-[12px] font-semibold">{t('fixed')}</span>
+              <span className="text-[0.75rem] font-semibold">{t('fixed')}</span>
             </div>
           </div>
           <Button
@@ -91,17 +91,17 @@ export default function EventBets(props: {
               alt="Bin"
               width={40}
               height={20}
-              className="size-[17px] object-contain brightness-0"
+              className="size-[1.0625rem] object-contain brightness-0"
             />
           </Button>
         </div>
 
         <div className="mt-[1px] flex items-center justify-between">
-          <span className="ml-[3px] text-[15px] font-semibold uppercase">
+          <span className="ml-[0.1875rem] text-[0.9375rem] font-semibold uppercase">
             {getCategory()}
           </span>
           <div className="mr-1 flex items-center space-x-2">
-            <span className="text-[15px] font-bold tabular-nums">
+            <span className="text-[0.9375rem] font-bold tabular-nums">
               {/* le corse partono al minuto esatto: l'orario calcolato da
                   `since` può cadere qualche istante prima (12:23:59), quindi
                   si arrotonda al minuto più vicino invece di troncare */}
@@ -112,26 +112,26 @@ export default function EventBets(props: {
                 'HH:mm',
               )}
             </span>
-            <Badge className="mr-[4px] h-[27px] w-[61px] items-center justify-center rounded-none bg-card-header text-[14px] tabular-nums text-card-header-foreground hover:bg-card-header">
+            <Badge className="mr-[0.25rem] h-[1.6875rem] w-[3.8125rem] items-center justify-center rounded-none bg-card-header text-[0.875rem] tabular-nums text-card-header-foreground hover:bg-card-header">
               {timeToEventStart}
             </Badge>
           </div>
         </div>
 
         {firstBet.discipline === Discipline.FOOTBALL ? (
-          <div className="ml-[3px] flex items-center gap-2 whitespace-nowrap pb-[4px]">
-            <span className="text-[13px] uppercase">
+          <div className="ml-[0.1875rem] flex items-center gap-2 whitespace-nowrap pb-[0.25rem]">
+            <span className="text-[0.8125rem] uppercase">
               {firstBet.competitors}
             </span>
-            <span className="text-[10px]">|</span>
-            <span className="text-[13px] font-bold text-tertiary">
+            <span className="text-[0.625rem]">|</span>
+            <span className="text-[0.8125rem] font-bold text-tertiary">
               {t('round').toUpperCase()} {firstBet.event.number}
             </span>
           </div>
         ) : (
-          <div className="ml-[3px] flex items-center pb-[4px]">
+          <div className="ml-[0.1875rem] flex items-center pb-[0.25rem]">
             {/* circuito (6 o 8 corridori) e ID corsa, come in cassa */}
-            <span className="text-[13px] font-normal uppercase">
+            <span className="text-[0.8125rem] font-normal uppercase">
               <span className="text-black">
                 {t('track')} {firstBet.discipline === Discipline.DOGS8 ? 8 : 6}
               </span>{' '}
@@ -141,30 +141,30 @@ export default function EventBets(props: {
         )}
       </div>
 
-      <div className="-space-y-[8px] border border-t-0 border-betSlip-foreground bg-white pl-[7px] pr-2 pt-[2px] tabular-nums">
+      <div className="-space-y-[0.5rem] border border-t-0 border-betSlip-foreground bg-white pl-[0.4375rem] pr-2 pt-[0.125rem] tabular-nums">
         {eventBets.map((betEntry) => (
           <div key={betEntry.id} className="flex items-center text-sm">
             {/* mercato | corridore | quota in tre spazi uguali, corridore al centro */}
             <div className="grid min-w-0 flex-1 grid-cols-3 items-center gap-2">
-              <span className="min-w-0 truncate text-[12px] capitalize leading-tight">
+              <span className="min-w-0 truncate text-[0.75rem] capitalize leading-tight">
                 {translateMarket(betEntry.market, betEntry.bet.discipline)}
               </span>
               <span
-                className="min-w-0 truncate text-center text-[13px] font-normal leading-tight"
+                className="min-w-0 truncate text-center text-[0.8125rem] font-normal leading-tight"
                 title={betEntry.bet.competitorName}
               >
                 {translateOutcome(betEntry.bet.option.outcome)}
                 {betEntry.bet.competitorName &&
                   ` ${betEntry.bet.competitorName}`}
               </span>
-              <span className="relative right-1 text-right text-[13px] font-semibold">
+              <span className="relative right-1 text-right text-[0.8125rem] font-semibold">
                 {betEntry.bet.option.decPrice.toFixed(2)}
               </span>
             </div>
             <Button
               variant="ghost"
               size="icon"
-              className="h-[40px] w-[24px] shrink-0 translate-x-[3px] translate-y-[-2px] bg-transparent hover:bg-transparent"
+              className="h-[2.5rem] w-[1.5rem] shrink-0 translate-x-[0.1875rem] translate-y-[-0.125rem] bg-transparent hover:bg-transparent"
               onClick={() =>
                 removeBet(
                   betEntry.market,
@@ -175,7 +175,7 @@ export default function EventBets(props: {
                 )
               }
             >
-              <CircleXIcon className="mt-[1px] h-[17px] scale-[1.4]" />
+              <CircleXIcon className="mt-[1px] h-[1.0625rem] scale-[1.4]" />
             </Button>
           </div>
         ))}

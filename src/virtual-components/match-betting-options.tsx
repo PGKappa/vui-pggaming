@@ -71,7 +71,7 @@ export default function MatchBettingOptions(props: {
                     }}
                     marketName={market.name}
                     variant="matchcard"
-                    className="h-[45px] w-full font-semibold"
+                    className="h-[2.8125rem] w-full font-semibold"
                   />
                 ))}
               </div>

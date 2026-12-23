@@ -63,7 +63,7 @@ function Chip({ result }: { result: FormResult }) {
   const { t } = useTranslation()
   return (
     <span
-      className={`flex h-[22px] w-[22px] items-center justify-center rounded-[4px] text-[12px] font-bold ${chipColor(result)}`}
+      className={`flex h-[1.375rem] w-[1.375rem] items-center justify-center rounded-[0.25rem] text-[0.75rem] font-bold ${chipColor(result)}`}
     >
       {t(`form_${result}`, result)}
     </span>
@@ -74,7 +74,7 @@ function FormRow({ label, form }: { label: string; form?: FormResult[] }) {
   const { t } = useTranslation()
   return (
     <div className="flex flex-row items-center justify-center gap-2">
-      <span className="w-[46px] text-right text-[13px] font-bold">{label}</span>
+      <span className="w-[2.875rem] text-right text-[0.8125rem] font-bold">{label}</span>
       {form?.length ? (
         <div className="flex flex-row items-center gap-1">
           {form.map((result, index) => (
@@ -82,7 +82,7 @@ function FormRow({ label, form }: { label: string; form?: FormResult[] }) {
           ))}
         </div>
       ) : (
-        <span className="text-[12px] opacity-60">
+        <span className="text-[0.75rem] opacity-60">
           {t('form_unavailable', 'storico non ancora disponibile')}
         </span>
       )}
@@ -165,19 +165,19 @@ export default function MatchStatisticsCard({
       </CardHeader>
 
       <CardContent className="flex flex-col items-center gap-4 pb-5">
-        <span className="text-[15px] font-bold">{teams}</span>
+        <span className="text-[0.9375rem] font-bold">{teams}</span>
 
         {probabilities ? (
           <div className="flex flex-row items-center justify-center gap-5">
             <div className="flex flex-col items-center gap-1">
               <div className="h-3 w-3 rounded-full bg-chart-3" />
-              <span className="text-[14px] font-bold">{home}</span>
-              <span className="text-[18px] font-semibold tabular-nums">
+              <span className="text-[0.875rem] font-bold">{home}</span>
+              <span className="text-[1.125rem] font-semibold tabular-nums">
                 {probabilities.home}%
               </span>
             </div>
 
-            <div className="relative h-[130px] w-[130px]">
+            <div className="relative h-[8.125rem] w-[8.125rem]">
               <svg viewBox="0 0 100 100" className="h-full w-full">
                 <g transform="rotate(-90 50 50)">
                   {ring(probabilities).map((segment) => (
@@ -197,29 +197,29 @@ export default function MatchStatisticsCard({
               </svg>
 
               <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
-                <span className="text-[20px] font-bold tabular-nums">
+                <span className="text-[1.25rem] font-bold tabular-nums">
                   {probabilities.draw}%
                 </span>
-                <span className="text-[12px]">{t('draw')}</span>
+                <span className="text-[0.75rem]">{t('draw')}</span>
               </div>
             </div>
 
             <div className="flex flex-col items-center gap-1">
               <div className="h-3 w-3 rounded-full bg-chart-2" />
-              <span className="text-[14px] font-bold">{away}</span>
-              <span className="text-[18px] font-semibold tabular-nums">
+              <span className="text-[0.875rem] font-bold">{away}</span>
+              <span className="text-[1.125rem] font-semibold tabular-nums">
                 {probabilities.away}%
               </span>
             </div>
           </div>
         ) : (
-          <span className="text-[13px] opacity-60">
+          <span className="text-[0.8125rem] opacity-60">
             {t('statistics_unavailable', 'statistiche non disponibili')}
           </span>
         )}
 
         <div className="flex flex-col items-center gap-2">
-          <p className="text-[13px] font-semibold">
+          <p className="text-[0.8125rem] font-semibold">
             {t('last_5_matches', 'Ultime 5 partite')}
           </p>
           <FormRow label={home} form={homeForm} />
@@ -232,14 +232,14 @@ export default function MatchStatisticsCard({
             orientato dal fornitore sulla squadra di casa di oggi. */}
         {previous.length > 0 && (
           <div className="flex w-full flex-col items-center gap-1">
-            <p className="text-[13px] font-semibold">
+            <p className="text-[0.8125rem] font-semibold">
               {t('head_to_head', 'Precedenti')}
             </p>
 
             {/* Senza "Bilancio:" la riga si legge come il punteggio di una
                 partita invece che come il conteggio delle vittorie. */}
             {summary && summary.played > 0 && (
-              <p className="text-[12px] opacity-70">
+              <p className="text-[0.75rem] opacity-70">
                 {t('balance', 'Bilancio')}: {home} {summary.homeTeamWins} -{' '}
                 {summary.awayTeamWins} {away}
                 {summary.draws > 0
@@ -252,16 +252,16 @@ export default function MatchStatisticsCard({
               </p>
             )}
 
-            <div className="flex flex-col gap-[3px] pt-1 tabular-nums">
+            <div className="flex flex-col gap-[0.1875rem] pt-1 tabular-nums">
               {previous.map((row) => (
                 <div
                   key={row.eventId}
-                  className="flex flex-row items-center gap-2 text-[12px]"
+                  className="flex flex-row items-center gap-2 text-[0.75rem]"
                 >
-                  <span className="w-[76px] text-right opacity-70">
+                  <span className="w-[4.75rem] text-right opacity-70">
                     {row.date}
                   </span>
-                  <span className="w-[118px] text-center font-semibold">
+                  <span className="w-[7.375rem] text-center font-semibold">
                     {row.scoreline}
                   </span>
                   <Chip result={row.result} />

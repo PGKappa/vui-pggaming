@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import useTimeLeft from '@/virtual-lib/use-time-left'
+import { remScale } from '@/virtual-lib/utils'
 
 export function UpcomingEventsCarousel(props: {
   selectedEvent?: UpcomingEvent
@@ -19,7 +20,7 @@ export function UpcomingEventsCarousel(props: {
   const { t } = useTranslation()
   const viewportRef = useRef<HTMLDivElement>(null)
   // quanti tasti entrano interi nella riga: la larghezza di ogni tasto si
-  // adatta (min 150px, 120px su telefono) così l'ultimo visibile non resta
+  // adatta (min 9.375rem, 7.5rem su telefono) così l'ultimo visibile non resta
   // tagliato a metà
   const [perRow, setPerRow] = useState<number>()
 
@@ -28,13 +29,15 @@ export function UpcomingEventsCarousel(props: {
     if (!el) return
     const update = () => {
       // px-11 ai lati: spazio delle frecce
-      const width = el.clientWidth - ARROWS_SPACE
+      // misure in px a 1920, scalate come i rem della pagina
+      const scale = remScale()
+      const width = el.clientWidth - ARROWS_SPACE * scale
       if (width <= 0) return
       const minWidth =
-        window.innerWidth < 640 ? ITEM_MIN_WIDTH_MOBILE : ITEM_MIN_WIDTH
-      setPerRow(
-        Math.max(1, Math.floor((width + ITEM_GAP) / (minWidth + ITEM_GAP))),
-      )
+        (window.innerWidth < 640 ? ITEM_MIN_WIDTH_MOBILE : ITEM_MIN_WIDTH) *
+        scale
+      const gap = ITEM_GAP * scale
+      setPerRow(Math.max(1, Math.floor((width + gap) / (minWidth + gap))))
     }
     update()
     const observer = new ResizeObserver(update)
@@ -96,7 +99,7 @@ function UpcomingEventItem(props: {
     <CarouselItem className="pl-2" style={{ flexBasis: props.basis }}>
       <button
         type="button"
-        className={`flex h-14 w-full min-w-[120px] flex-col items-center justify-center gap-1.5 rounded-sm px-2 transition-colors sm:min-w-[150px] sm:px-3 ${
+        className={`flex h-14 w-full min-w-[7.5rem] flex-col items-center justify-center gap-1.5 rounded-sm px-2 transition-colors sm:min-w-[9.375rem] sm:px-3 ${
           isSelected
             ? 'bg-selectedEvent text-tertiary-foreground shadow-md'
             : 'bg-secondary text-secondary-foreground hover:bg-secondary/85'
@@ -109,12 +112,12 @@ function UpcomingEventItem(props: {
           <span className="text-md font-bold tabular-nums leading-none">
             {event.startTime}
           </span>
-          <span className="min-w-[48px] bg-white px-1.5 py-0.5 sm:min-w-[56px] sm:px-2 text-center text-sm font-bold tabular-nums text-black">
+          <span className="min-w-[3rem] bg-white px-1.5 py-0.5 sm:min-w-[3.5rem] sm:px-2 text-center text-sm font-bold tabular-nums text-black">
             {timeToEventStart}
           </span>
         </span>
         {/* stesso ID mostrato accanto ai tab Main/Couples/Triplets */}
-        <span className="text-[11px] tabular-nums leading-none">
+        <span className="text-[0.6875rem] tabular-nums leading-none">
           <span className="opacity-75">ID</span>{' '}
           <span className="text-white">{event.id}</span>
         </span>

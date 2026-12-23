@@ -5,6 +5,14 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
+// fattore di scala della pagina virtual: le misure sono in rem e il font
+// base di <html> scende sotto i 1920px (vedi .virtual-root in globals.css).
+// Moltiplica per questo i px scritti in JS pensati a 1920.
+export function remScale(): number {
+  if (typeof window === 'undefined') return 1
+  return parseFloat(getComputedStyle(document.documentElement).fontSize) / 16
+}
+
 // API URLs per Virtual: l'host del backend è scritto solo qui
 const PGVIRTUAL_HOST = 'https://api-btprod.pgvirtual.eu'
 

@@ -40,8 +40,8 @@ export default function ResultsPage() {
 
   return (
     // retail-default: stessi colori della ricerca retail, solo in questa pagina
-    <div className="retail-default w-full bg-background pt-[10px] text-foreground">
-      <div className="h-[calc(100dvh-70px)] min-h-[480px] overflow-hidden">
+    <div className="retail-default w-full bg-background pt-[0.625rem] text-foreground">
+      <div className="h-[calc(100dvh-4.375rem)] min-h-[30rem] overflow-hidden">
         <RetailRootContext.Provider value={retailContext}>
           <SearchEventResults onBack={goBack} />
         </RetailRootContext.Provider>

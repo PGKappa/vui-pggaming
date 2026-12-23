@@ -41,7 +41,7 @@ function NextEventTimer({ discipline }: { discipline: Discipline }) {
   if (!timeLeft) return null
 
   return (
-    <span className="bg-white px-1 py-0.5 text-center text-[10px] font-bold tabular-nums leading-tight text-black md:min-w-[56px] md:px-2 md:py-1 md:text-sm">
+    <span className="bg-white px-1 py-0.5 text-center text-[0.625rem] font-bold tabular-nums leading-tight text-black md:min-w-[3.5rem] md:px-2 md:py-1 md:text-sm">
       {timeLeft}
     </span>
   )
@@ -72,7 +72,7 @@ function NavbarContent() {
   const tabClass = (path: string) =>
     cn(
       // mobile: solo icona + numero (6/8) con il timer a destra, senza il nome
-      'flex h-11 min-w-0 flex-1 flex-row items-center justify-center gap-1 rounded-sm px-1 text-center text-[10px] font-semibold uppercase leading-tight transition-colors md:gap-2 md:px-3 md:text-sm md:tracking-wide',
+      'flex h-11 min-w-0 flex-1 flex-row items-center justify-center gap-1 rounded-sm px-1 text-center text-[0.625rem] font-semibold uppercase leading-tight transition-colors md:gap-2 md:px-3 md:text-sm md:tracking-wide',
       isActive(path)
         ? 'bg-tertiary text-tertiary-foreground shadow-sm'
         : 'text-navbarBg-foreground/85 hover:bg-white/10 hover:text-navbarBg-foreground',

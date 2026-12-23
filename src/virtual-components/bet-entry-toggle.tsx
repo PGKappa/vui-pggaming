@@ -62,13 +62,13 @@ export default function BetEntryToggle(props: {
       }}
       className={cn(
         props.variant === 'matchcard'
-          ? 'flex flex-row justify-between px-4 text-[19px]'
+          ? 'flex flex-row justify-between px-4 text-[1.1875rem]'
           : props.variant === 'roundcard'
-            ? 'flex flex-col justify-center text-[16px]'
+            ? 'flex flex-col justify-center text-[1rem]'
             : props.variant === 'racecard'
-              ? 'text-center text-[19px]'
+              ? 'text-center text-[1.1875rem]'
               : props.variant === 'racecombination'
-                ? 'flex flex-col justify-between text-[19px]'
+                ? 'flex flex-col justify-between text-[1.1875rem]'
                 : '',
         isSelected
           ? 'border-bet bg-bet text-bet-foreground'
